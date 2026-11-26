@@ -58,18 +58,18 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Batches",
+                name: "batches",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    Subject = table.Column<string>(type: "text", nullable: false),
-                    ClassName = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Subject = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    ClassName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     TeacherId = table.Column<Guid>(type: "uuid", nullable: true),
-                    Days = table.Column<string>(type: "text", nullable: false),
+                    Days = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     StartTime = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
                     EndTime = table.Column<TimeOnly>(type: "time without time zone", nullable: false),
-                    MonthlyFee = table.Column<decimal>(type: "numeric", nullable: false),
+                    MonthlyFee = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -77,48 +77,66 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Batches", x => x.Id);
+                    table.PrimaryKey("PK_batches", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Organizations",
+                name: "organizations",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Type = table.Column<int>(type: "integer", nullable: false),
-                    Phone = table.Column<string>(type: "text", nullable: false),
-                    Address = table.Column<string>(type: "text", nullable: true),
+                    Phone = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    Address = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Organizations", x => x.Id);
+                    table.PrimaryKey("PK_organizations", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Students",
+                name: "refresh_tokens",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedByIp = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    RevokedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ReplacedByTokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_refresh_tokens", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "students",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: true),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    ClassName = table.Column<string>(type: "text", nullable: false),
-                    School = table.Column<string>(type: "text", nullable: true),
-                    GuardianName = table.Column<string>(type: "text", nullable: false),
-                    GuardianPhone = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    ClassName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    School = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    GuardianName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    GuardianPhone = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     AdmissionDate = table.Column<DateOnly>(type: "date", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    ParentToken = table.Column<string>(type: "text", nullable: false),
+                    ParentToken = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     OrganizationId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Students", x => x.Id);
+                    table.PrimaryKey("PK_students", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -228,15 +246,15 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ClassSessions",
+                name: "class_sessions",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     BatchId = table.Column<Guid>(type: "uuid", nullable: false),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    Topic = table.Column<string>(type: "text", nullable: false),
-                    Homework = table.Column<string>(type: "text", nullable: true),
-                    Note = table.Column<string>(type: "text", nullable: true),
+                    Topic = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
+                    Homework = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    Note = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     TakenBy = table.Column<Guid>(type: "uuid", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -244,23 +262,23 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ClassSessions", x => x.Id);
+                    table.PrimaryKey("PK_class_sessions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ClassSessions_Batches_BatchId",
+                        name: "FK_class_sessions_batches_BatchId",
                         column: x => x.BatchId,
-                        principalTable: "Batches",
+                        principalTable: "batches",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "SyllabusTopics",
+                name: "syllabus_topics",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     BatchId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Chapter = table.Column<string>(type: "text", nullable: false),
-                    Title = table.Column<string>(type: "text", nullable: false),
+                    Chapter = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Title = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
                     IsDone = table.Column<bool>(type: "boolean", nullable: false),
                     DoneDate = table.Column<DateOnly>(type: "date", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -269,24 +287,24 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_SyllabusTopics", x => x.Id);
+                    table.PrimaryKey("PK_syllabus_topics", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_SyllabusTopics_Batches_BatchId",
+                        name: "FK_syllabus_topics_batches_BatchId",
                         column: x => x.BatchId,
-                        principalTable: "Batches",
+                        principalTable: "batches",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Enrollments",
+                name: "enrollments",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     StudentId = table.Column<Guid>(type: "uuid", nullable: false),
                     BatchId = table.Column<Guid>(type: "uuid", nullable: false),
                     JoinedDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    Discount = table.Column<decimal>(type: "numeric", nullable: false),
+                    Discount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -294,23 +312,23 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Enrollments", x => x.Id);
+                    table.PrimaryKey("PK_enrollments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Enrollments_Batches_BatchId",
+                        name: "FK_enrollments_batches_BatchId",
                         column: x => x.BatchId,
-                        principalTable: "Batches",
+                        principalTable: "batches",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Enrollments_Students_StudentId",
+                        name: "FK_enrollments_students_StudentId",
                         column: x => x.StudentId,
-                        principalTable: "Students",
+                        principalTable: "students",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "StudentGuardians",
+                name: "student_guardians",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -322,17 +340,17 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_StudentGuardians", x => x.Id);
+                    table.PrimaryKey("PK_student_guardians", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_StudentGuardians_Students_StudentId",
+                        name: "FK_student_guardians_students_StudentId",
                         column: x => x.StudentId,
-                        principalTable: "Students",
+                        principalTable: "students",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Attendances",
+                name: "attendances",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -345,30 +363,30 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Attendances", x => x.Id);
+                    table.PrimaryKey("PK_attendances", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Attendances_ClassSessions_ClassSessionId",
+                        name: "FK_attendances_class_sessions_ClassSessionId",
                         column: x => x.ClassSessionId,
-                        principalTable: "ClassSessions",
+                        principalTable: "class_sessions",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Attendances_Students_StudentId",
+                        name: "FK_attendances_students_StudentId",
                         column: x => x.StudentId,
-                        principalTable: "Students",
+                        principalTable: "students",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Fees",
+                name: "fees",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     EnrollmentId = table.Column<Guid>(type: "uuid", nullable: false),
                     Month = table.Column<DateOnly>(type: "date", nullable: false),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    Discount = table.Column<decimal>(type: "numeric", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
+                    Discount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     DueDate = table.Column<DateOnly>(type: "date", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -376,40 +394,40 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Fees", x => x.Id);
+                    table.PrimaryKey("PK_fees", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Fees_Enrollments_EnrollmentId",
+                        name: "FK_fees_enrollments_EnrollmentId",
                         column: x => x.EnrollmentId,
-                        principalTable: "Enrollments",
+                        principalTable: "enrollments",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Payments",
+                name: "payments",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     FeeId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     Method = table.Column<int>(type: "integer", nullable: false),
-                    TransactionId = table.Column<string>(type: "text", nullable: true),
+                    TransactionId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     PaidOn = table.Column<DateOnly>(type: "date", nullable: false),
                     ReceivedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    ReceiptNo = table.Column<string>(type: "text", nullable: false),
+                    ReceiptNo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     OrganizationId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Payments", x => x.Id);
+                    table.PrimaryKey("PK_payments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Payments_Fees_FeeId",
+                        name: "FK_payments_fees_FeeId",
                         column: x => x.FeeId,
-                        principalTable: "Fees",
+                        principalTable: "fees",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
@@ -455,93 +473,125 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Attendances_ClassSessionId",
-                table: "Attendances",
-                column: "ClassSessionId");
+                name: "IX_attendances_ClassSessionId_StudentId",
+                table: "attendances",
+                columns: new[] { "ClassSessionId", "StudentId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Attendances_OrganizationId",
-                table: "Attendances",
+                name: "IX_attendances_OrganizationId",
+                table: "attendances",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Attendances_StudentId",
-                table: "Attendances",
+                name: "IX_attendances_StudentId",
+                table: "attendances",
                 column: "StudentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Batches_OrganizationId",
-                table: "Batches",
+                name: "IX_batches_OrganizationId",
+                table: "batches",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ClassSessions_BatchId",
-                table: "ClassSessions",
+                name: "IX_class_sessions_BatchId_Date",
+                table: "class_sessions",
+                columns: new[] { "BatchId", "Date" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_class_sessions_OrganizationId",
+                table: "class_sessions",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_enrollments_BatchId",
+                table: "enrollments",
                 column: "BatchId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ClassSessions_OrganizationId",
-                table: "ClassSessions",
+                name: "IX_enrollments_OrganizationId",
+                table: "enrollments",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_BatchId",
-                table: "Enrollments",
-                column: "BatchId");
+                name: "IX_enrollments_StudentId_BatchId",
+                table: "enrollments",
+                columns: new[] { "StudentId", "BatchId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_OrganizationId",
-                table: "Enrollments",
+                name: "IX_fees_EnrollmentId_Month",
+                table: "fees",
+                columns: new[] { "EnrollmentId", "Month" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_fees_OrganizationId",
+                table: "fees",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_StudentId",
-                table: "Enrollments",
-                column: "StudentId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Fees_EnrollmentId",
-                table: "Fees",
-                column: "EnrollmentId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Fees_OrganizationId",
-                table: "Fees",
-                column: "OrganizationId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Payments_FeeId",
-                table: "Payments",
+                name: "IX_payments_FeeId",
+                table: "payments",
                 column: "FeeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Payments_OrganizationId",
-                table: "Payments",
+                name: "IX_payments_OrganizationId",
+                table: "payments",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StudentGuardians_OrganizationId",
-                table: "StudentGuardians",
+                name: "IX_payments_ReceiptNo",
+                table: "payments",
+                column: "ReceiptNo",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_refresh_tokens_TokenHash",
+                table: "refresh_tokens",
+                column: "TokenHash",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_refresh_tokens_UserId",
+                table: "refresh_tokens",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_student_guardians_GuardianUserId_StudentId",
+                table: "student_guardians",
+                columns: new[] { "GuardianUserId", "StudentId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_student_guardians_OrganizationId",
+                table: "student_guardians",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StudentGuardians_StudentId",
-                table: "StudentGuardians",
+                name: "IX_student_guardians_StudentId",
+                table: "student_guardians",
                 column: "StudentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Students_OrganizationId",
-                table: "Students",
+                name: "IX_students_OrganizationId",
+                table: "students",
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SyllabusTopics_BatchId",
-                table: "SyllabusTopics",
+                name: "IX_students_ParentToken",
+                table: "students",
+                column: "ParentToken",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_syllabus_topics_BatchId",
+                table: "syllabus_topics",
                 column: "BatchId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SyllabusTopics_OrganizationId",
-                table: "SyllabusTopics",
+                name: "IX_syllabus_topics_OrganizationId",
+                table: "syllabus_topics",
                 column: "OrganizationId");
         }
 
@@ -564,19 +614,22 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "Attendances");
+                name: "attendances");
 
             migrationBuilder.DropTable(
-                name: "Organizations");
+                name: "organizations");
 
             migrationBuilder.DropTable(
-                name: "Payments");
+                name: "payments");
 
             migrationBuilder.DropTable(
-                name: "StudentGuardians");
+                name: "refresh_tokens");
 
             migrationBuilder.DropTable(
-                name: "SyllabusTopics");
+                name: "student_guardians");
+
+            migrationBuilder.DropTable(
+                name: "syllabus_topics");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
@@ -585,19 +638,19 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                 name: "AspNetUsers");
 
             migrationBuilder.DropTable(
-                name: "ClassSessions");
+                name: "class_sessions");
 
             migrationBuilder.DropTable(
-                name: "Fees");
+                name: "fees");
 
             migrationBuilder.DropTable(
-                name: "Enrollments");
+                name: "enrollments");
 
             migrationBuilder.DropTable(
-                name: "Batches");
+                name: "batches");
 
             migrationBuilder.DropTable(
-                name: "Students");
+                name: "students");
         }
     }
 }

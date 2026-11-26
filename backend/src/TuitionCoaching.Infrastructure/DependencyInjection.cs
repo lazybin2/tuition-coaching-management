@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TuitionCoaching.Application.Auth;
+using TuitionCoaching.Infrastructure.Auth;
 using TuitionCoaching.Infrastructure.Identity;
 using TuitionCoaching.Infrastructure.Persistence;
 
@@ -28,9 +30,21 @@ public static class DependencyInjection
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = false;
+
+                // Brute-force protection
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<AppDbContext>();
+
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        services.Configure<ExternalAuthSettings>(configuration.GetSection(ExternalAuthSettings.SectionName));
+
+        services.AddSingleton<TokenService>();
+        services.AddSingleton<ExternalTokenValidator>();
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }
