@@ -6,11 +6,14 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using TuitionCoaching.API.Authorization;
+using TuitionCoaching.API.Filters;
 using TuitionCoaching.API.Services;
 using TuitionCoaching.Application;
 using TuitionCoaching.Application.Common.Interfaces;
 using TuitionCoaching.Infrastructure;
 using TuitionCoaching.Infrastructure.Auth;
+using TuitionCoaching.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +25,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddCoreModules();
 
 // JWT authentication
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
@@ -50,7 +54,8 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+// Role and mode based policies
+builder.Services.AddAuthorization(Policies.Configure);
 
 // Rate limiting: 10 auth requests per minute per IP
 builder.Services.AddRateLimiter(options =>
@@ -78,7 +83,8 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddResponseCompression();
 
-builder.Services.AddControllers()
+// ValidationFilter runs the FluentValidation validators for every request
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
