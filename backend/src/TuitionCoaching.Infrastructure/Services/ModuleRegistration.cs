@@ -1,6 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
+using TuitionCoaching.Application.Alerts;
+using TuitionCoaching.Application.Attendance;
 using TuitionCoaching.Application.Batches;
 using TuitionCoaching.Application.Enrollments;
+using TuitionCoaching.Application.Sessions;
 using TuitionCoaching.Application.Students;
 using TuitionCoaching.Application.Users;
 
@@ -15,6 +18,9 @@ public static class ModuleRegistration
         services.AddScoped<IStudentService, StudentService>();
         services.AddScoped<IBatchService, BatchService>();
         services.AddScoped<IEnrollmentService, EnrollmentService>();
+        services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<IAttendanceService, AttendanceService>();
+        services.AddScoped<IAlertService, AlertService>();
         return services;
     }
 }

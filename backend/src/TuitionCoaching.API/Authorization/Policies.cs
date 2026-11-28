@@ -12,6 +12,8 @@ public static class Policies
     public const string BatchWrite = "BatchWrite";
     public const string EnrollmentWrite = "EnrollmentWrite";
     public const string EnrollmentRead = "EnrollmentRead";
+    public const string SessionWrite = "SessionWrite";
+    public const string AlertRead = "AlertRead";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -33,5 +35,9 @@ public static class Policies
 
         options.AddPolicy(EnrollmentWrite, p => p.RequireRole(owner, staff));
         options.AddPolicy(EnrollmentRead, p => p.RequireRole(owner, staff, teacher));
+
+                // Only the owner and the batch teacher manage classes and attendance
+        options.AddPolicy(SessionWrite, p => p.RequireRole(owner, teacher));
+        options.AddPolicy(AlertRead, p => p.RequireRole(owner, teacher));
     }
 }
