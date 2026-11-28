@@ -14,11 +14,15 @@ using TuitionCoaching.Application.Common.Interfaces;
 using TuitionCoaching.Infrastructure;
 using TuitionCoaching.Infrastructure.Auth;
 using TuitionCoaching.Infrastructure.Services;
+using TuitionCoaching.Infrastructure.Payments;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Logging
-builder.Host.UseSerilog((context, logger) => logger.WriteTo.Console());
+builder.Host.UseSerilog((context, logger) => logger
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("System.Net.Http.HttpClient", Serilog.Events.LogEventLevel.Warning)
+    .WriteTo.Console());
 
 // Core services
 builder.Services.AddHttpContextAccessor();
@@ -26,6 +30,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCoreModules();
+builder.Services.AddFinanceModules(builder.Configuration);
 
 // JWT authentication
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
@@ -66,6 +71,15 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+
+        options.AddPolicy("public", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 60,
             Window = TimeSpan.FromMinutes(1),
             QueueLimit = 0
         }));

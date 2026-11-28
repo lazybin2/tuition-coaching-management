@@ -14,6 +14,8 @@ public static class Policies
     public const string EnrollmentRead = "EnrollmentRead";
     public const string SessionWrite = "SessionWrite";
     public const string AlertRead = "AlertRead";
+    public const string FeeManage = "FeeManage";
+    public const string OnlinePay = "OnlinePay";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -39,5 +41,9 @@ public static class Policies
                 // Only the owner and the batch teacher manage classes and attendance
         options.AddPolicy(SessionWrite, p => p.RequireRole(owner, teacher));
         options.AddPolicy(AlertRead, p => p.RequireRole(owner, teacher));
+
+        options.AddPolicy(FeeManage, p => p.RequireRole(owner, accountant));
+        options.AddPolicy(OnlinePay, p => p.RequireRole(
+            owner, accountant, nameof(UserRole.Student), nameof(UserRole.Guardian)));
     }
 }
