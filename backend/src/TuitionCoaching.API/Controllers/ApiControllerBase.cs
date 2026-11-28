@@ -15,7 +15,11 @@ public abstract class ApiControllerBase : ControllerBase
             "validation" => StatusCodes.Status400BadRequest,
             "not_found" => StatusCodes.Status404NotFound,
             "conflict" => StatusCodes.Status409Conflict,
+            "multiple_accounts" => StatusCodes.Status409Conflict,
             "forbidden" => StatusCodes.Status403Forbidden,
+            "invalid_credentials" => StatusCodes.Status401Unauthorized,
+            "invalid_token" => StatusCodes.Status401Unauthorized,
+            "locked_out" => StatusCodes.Status429TooManyRequests,
             _ => StatusCodes.Status400BadRequest
         };
 

@@ -86,6 +86,7 @@ public class AuthController : ControllerBase
             "forbidden" => StatusCodes.Status403Forbidden,
             "conflict" => StatusCodes.Status409Conflict,
             "locked_out" => StatusCodes.Status429TooManyRequests,
+            "multiple_accounts" => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
 

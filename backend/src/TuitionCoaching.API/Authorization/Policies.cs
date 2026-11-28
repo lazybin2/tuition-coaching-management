@@ -18,6 +18,10 @@ public static class Policies
     public const string OnlinePay = "OnlinePay";
     public const string DashboardRead = "DashboardRead";
 
+    public const string AccountCreate = "AccountCreate";
+    public const string StudentPortal = "StudentPortal";
+    public const string GuardianPortal = "GuardianPortal";
+
     public static void Configure(AuthorizationOptions options)
     {
         var owner = nameof(UserRole.Owner);
@@ -46,7 +50,12 @@ public static class Policies
         options.AddPolicy(FeeManage, p => p.RequireRole(owner, accountant));
         options.AddPolicy(OnlinePay, p => p.RequireRole(
             owner, accountant, nameof(UserRole.Student), nameof(UserRole.Guardian)));
-                // PDF requirement: the dashboard is for the Owner
+        // PDF requirement: the dashboard is for the Owner
         options.AddPolicy(DashboardRead, p => p.RequireRole(owner));
+
+        // Handing out passwords is the Owner's job (PDF requirement)
+        options.AddPolicy(AccountCreate, p => p.RequireRole(owner));
+        options.AddPolicy(StudentPortal, p => p.RequireRole(nameof(UserRole.Student)));
+        options.AddPolicy(GuardianPortal, p => p.RequireRole(nameof(UserRole.Guardian)));
     }
 }

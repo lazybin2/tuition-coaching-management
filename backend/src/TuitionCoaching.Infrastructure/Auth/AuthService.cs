@@ -12,7 +12,7 @@ using TuitionCoaching.Infrastructure.Persistence;
 
 namespace TuitionCoaching.Infrastructure.Auth;
 
-public class AuthService : IAuthService
+public partial class AuthService : IAuthService
 {
     private const string InvalidCredentials = "Phone number or password is incorrect.";
     private const string InvalidRefresh = "Session is invalid or expired. Please log in again.";
@@ -67,28 +67,7 @@ public class AuthService : IAuthService
             request.Password, email: null, login: null, ip, ct);
     }
 
-    // ---------- Login ----------
-
-    public async Task<Result<AuthResponse>> LoginAsync(LoginRequest request, string? ip, CancellationToken ct)
-    {
-        var validation = await _loginValidator.ValidateAsync(request, ct);
-        if (!validation.IsValid) return Invalid(validation);
-
-        var user = await _users.FindByNameAsync(PhoneHelper.Normalize(request.Phone));
-        if (user is null || !user.IsActive) return Fail("invalid_credentials", InvalidCredentials);
-
-        if (await _users.IsLockedOutAsync(user))
-            return Fail("locked_out", "Too many failed attempts. Try again in 15 minutes.");
-
-        if (!await _users.CheckPasswordAsync(user, request.Password))
-        {
-            await _users.AccessFailedAsync(user);
-            return Fail("invalid_credentials", InvalidCredentials);
-        }
-
-        await _users.ResetAccessFailedCountAsync(user);
-        return await SignInAsync(user, ip, ct);
-    }
+    // NOTE: LoginAsync, ListAccountsAsync and LinkExternalAsync are in AuthService.Accounts.cs
 
     // ---------- Social login (Google / Microsoft / Apple) ----------
 
@@ -300,7 +279,7 @@ public class AuthService : IAuthService
         await _db.SaveChangesAsync(ct);
 
         var info = new UserInfo(
-            user.Id, user.Name, user.UserName ?? string.Empty, user.Role.ToString(),
+            user.Id, user.Name, user.PhoneNumber ?? user.UserName ?? string.Empty, user.Role.ToString(),
             user.OrganizationId, orgType, user.MustChangePassword);
 
         return new AuthResponse(accessToken, expiresAt, rawRefresh, info);

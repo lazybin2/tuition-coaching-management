@@ -9,7 +9,7 @@ public record RegisterRequest(
     string OrganizationName,
     OrganizationType OrganizationType);
 
-public record LoginRequest(string Phone, string Password);
+public record LoginRequest(string Phone, string Password, Guid? OrganizationId = null);
 
 public record RefreshTokenRequest(string RefreshToken);
 

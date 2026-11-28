@@ -43,3 +43,11 @@ public class ExternalLoginRequestValidator : AbstractValidator<ExternalLoginRequ
         RuleFor(x => x.OrganizationType).IsInEnum().When(x => x.OrganizationType.HasValue);
     }
 }
+
+public class LinkExternalRequestValidator : AbstractValidator<LinkExternalRequest>
+{
+    public LinkExternalRequestValidator()
+    {
+        RuleFor(x => x.IdToken).NotEmpty().MaximumLength(8192);
+    }
+}
