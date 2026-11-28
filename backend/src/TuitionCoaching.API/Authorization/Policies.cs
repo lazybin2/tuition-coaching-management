@@ -16,6 +16,7 @@ public static class Policies
     public const string AlertRead = "AlertRead";
     public const string FeeManage = "FeeManage";
     public const string OnlinePay = "OnlinePay";
+    public const string DashboardRead = "DashboardRead";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -45,5 +46,7 @@ public static class Policies
         options.AddPolicy(FeeManage, p => p.RequireRole(owner, accountant));
         options.AddPolicy(OnlinePay, p => p.RequireRole(
             owner, accountant, nameof(UserRole.Student), nameof(UserRole.Guardian)));
+                // PDF requirement: the dashboard is for the Owner
+        options.AddPolicy(DashboardRead, p => p.RequireRole(owner));
     }
 }

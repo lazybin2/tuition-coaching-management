@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TuitionCoaching.Application.Dashboard;
 using TuitionCoaching.Application.Fees;
 using TuitionCoaching.Application.OnlinePayments;
 using TuitionCoaching.Application.Payments;
+using TuitionCoaching.Application.Receipts;
 using TuitionCoaching.Infrastructure.Services;
 
 namespace TuitionCoaching.Infrastructure.Payments;
@@ -26,6 +28,8 @@ public static class FinanceRegistration
         services.AddScoped<IFeeService, FeeService>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IOnlinePaymentService, OnlinePaymentService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IReceiptService, ReceiptService>();
 
         return services;
     }
