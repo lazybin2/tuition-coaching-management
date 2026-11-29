@@ -4,9 +4,12 @@ using TuitionCoaching.Application.Alerts;
 using TuitionCoaching.Application.Attendance;
 using TuitionCoaching.Application.Batches;
 using TuitionCoaching.Application.Enrollments;
+using TuitionCoaching.Application.Exams;
+using TuitionCoaching.Application.Insights;
 using TuitionCoaching.Application.Portal;
 using TuitionCoaching.Application.Sessions;
 using TuitionCoaching.Application.Students;
+using TuitionCoaching.Application.Syllabus;
 using TuitionCoaching.Application.Users;
 
 namespace TuitionCoaching.Infrastructure.Services;
@@ -25,6 +28,9 @@ public static class ModuleRegistration
         services.AddScoped<IAlertService, AlertService>();
         services.AddScoped<IStudentAccountService, StudentAccountService>();
         services.AddScoped<IPortalService, PortalService>();
+        services.AddScoped<ISyllabusService, SyllabusService>();
+        services.AddScoped<IExamService, ExamService>();
+        services.AddScoped<IInsightService, InsightService>();
         return services;
     }
 }

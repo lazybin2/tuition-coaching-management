@@ -335,6 +335,155 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.ToTable("enrollments", (string)null);
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.Exam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("TotalMarks")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("BatchId", "Date");
+
+                    b.ToTable("exams", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ExamId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("exam_results", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamTopic", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("MaxMarks")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("exam_topics", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamTopicMark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExamResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExamTopicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamTopicId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ExamResultId", "ExamTopicId")
+                        .IsUnique();
+
+                    b.ToTable("exam_topic_marks", (string)null);
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Fee", b =>
                 {
                     b.Property<Guid>("Id")
@@ -982,6 +1131,66 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.Exam", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.Batch", "Batch")
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Batch");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamResult", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.Exam", "Exam")
+                        .WithMany("Results")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TuitionCoaching.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamTopic", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.Exam", "Exam")
+                        .WithMany("Topics")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamTopicMark", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.ExamResult", "ExamResult")
+                        .WithMany("TopicMarks")
+                        .HasForeignKey("ExamResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TuitionCoaching.Domain.Entities.ExamTopic", "ExamTopic")
+                        .WithMany()
+                        .HasForeignKey("ExamTopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ExamResult");
+
+                    b.Navigation("ExamTopic");
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Fee", b =>
                 {
                     b.HasOne("TuitionCoaching.Domain.Entities.Enrollment", "Enrollment")
@@ -1054,6 +1263,18 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Enrollment", b =>
                 {
                     b.Navigation("Fees");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.Exam", b =>
+                {
+                    b.Navigation("Results");
+
+                    b.Navigation("Topics");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ExamResult", b =>
+                {
+                    b.Navigation("TopicMarks");
                 });
 
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Fee", b =>

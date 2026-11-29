@@ -36,6 +36,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Exam> Exams => Set<Exam>();
+    public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
+    public DbSet<ExamResult> ExamResults => Set<ExamResult>();
+    public DbSet<ExamTopicMark> ExamTopicMarks => Set<ExamTopicMark>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
