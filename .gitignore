@@ -491,3 +491,8 @@ node_modules/
 
 # Secrets
 appsettings.Development.json
+
+# txt file
+error of project.txt
+important information of project.txt
+test of project.txt

@@ -4,6 +4,7 @@ using TuitionCoaching.Application.Common.Interfaces;
 using TuitionCoaching.Application.Payments;
 using TuitionCoaching.Domain.Entities;
 using TuitionCoaching.Infrastructure.Persistence;
+using TuitionCoaching.Application.Notifications;
 
 namespace TuitionCoaching.Infrastructure.Services;
 
@@ -11,11 +12,13 @@ public class PaymentService : IPaymentService
 {
     private readonly AppDbContext _db;
     private readonly ICurrentUserService _currentUser;
+    private readonly INotificationService _notifications;
 
-    public PaymentService(AppDbContext db, ICurrentUserService currentUser)
+    public PaymentService(AppDbContext db, ICurrentUserService currentUser, INotificationService notifications)
     {
         _db = db;
         _currentUser = currentUser;
+        _notifications = notifications;
     }
 
     // Manual payments: Cash, bKash, Nagad (recorded by Owner or Accountant)
@@ -68,6 +71,8 @@ public class PaymentService : IPaymentService
         _db.Payments.Add(payment);
         await _db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        // Email the guardian a receipt
+        await _notifications.QueuePaymentReceiptAsync(payment.Id, ct);
 
         return Result<PaymentDto>.Success(new PaymentDto(
             payment.Id, payment.FeeId, payment.Amount, payment.Method, payment.TransactionId,

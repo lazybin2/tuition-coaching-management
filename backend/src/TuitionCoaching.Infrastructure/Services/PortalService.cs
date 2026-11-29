@@ -62,6 +62,9 @@ public class PortalService : IPortalService
             : Failures.NotFound<StudentReport>("Student");
     }
 
+    public Task<Result<StudentReport>> GetReportForStaffAsync(Guid studentId, CancellationToken ct)
+        => BuildAsync(studentId, false, ct);
+
     // ---------- Public private-link ----------
 
     public async Task<Result<StudentReport>> GetReportByTokenAsync(string token, CancellationToken ct)

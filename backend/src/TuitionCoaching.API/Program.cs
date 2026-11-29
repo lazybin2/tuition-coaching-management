@@ -15,6 +15,7 @@ using TuitionCoaching.Infrastructure;
 using TuitionCoaching.Infrastructure.Auth;
 using TuitionCoaching.Infrastructure.Services;
 using TuitionCoaching.Infrastructure.Payments;
+using TuitionCoaching.Infrastructure.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCoreModules();
 builder.Services.AddFinanceModules(builder.Configuration);
+builder.Services.AddNotificationModules(builder.Configuration);
 
 // JWT authentication
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()

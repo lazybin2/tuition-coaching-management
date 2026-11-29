@@ -10,4 +10,6 @@ public interface IPortalService
 
     // Public: the private link a guardian receives (no login)
     Task<Result<StudentReport>> GetReportByTokenAsync(string token, CancellationToken ct);
+    // Owner / Staff view of one student's report (used to send it to the guardian)
+    Task<Result<StudentReport>> GetReportForStaffAsync(Guid studentId, CancellationToken ct);
 }

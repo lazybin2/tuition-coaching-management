@@ -25,6 +25,7 @@ public class StudentConfiguration : IEntityTypeConfiguration<Student>
         b.Property(x => x.School).HasMaxLength(200);
         b.Property(x => x.GuardianName).IsRequired().HasMaxLength(200);
         b.Property(x => x.GuardianPhone).IsRequired().HasMaxLength(20);
+        b.Property(x => x.GuardianEmail).HasMaxLength(254);
         b.Property(x => x.ParentToken).IsRequired().HasMaxLength(100);
 
         // Guardian report link token must be unique

@@ -7,6 +7,7 @@ using TuitionCoaching.Application.OnlinePayments;
 using TuitionCoaching.Domain.Entities;
 using TuitionCoaching.Domain.Enums;
 using TuitionCoaching.Infrastructure.Persistence;
+using TuitionCoaching.Application.Notifications;
 
 namespace TuitionCoaching.Infrastructure.Services;
 
@@ -18,17 +19,20 @@ public class OnlinePaymentService : IOnlinePaymentService
     private readonly AppDbContext _db;
     private readonly ICurrentUserService _currentUser;
     private readonly IReadOnlyDictionary<PaymentProvider, IPaymentGateway> _gateways;
+    private readonly INotificationService _notifications;
     private readonly ILogger<OnlinePaymentService> _logger;
 
     public OnlinePaymentService(
         AppDbContext db,
         ICurrentUserService currentUser,
         IEnumerable<IPaymentGateway> gateways,
+        INotificationService notifications,
         ILogger<OnlinePaymentService> logger)
     {
         _db = db;
         _currentUser = currentUser;
         _gateways = gateways.ToDictionary(g => g.Provider);
+        _notifications = notifications;
         _logger = logger;
     }
 
@@ -220,7 +224,8 @@ public class OnlinePaymentService : IOnlinePaymentService
         _db.Payments.Add(payment);
         await _db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-
+        await _notifications.QueuePaymentReceiptAsync(payment.Id, ct);
+        
         _logger.LogInformation("Online payment {Reference} recorded as receipt {ReceiptNo}", txn.Reference, payment.ReceiptNo);
         return Result<OnlinePaymentOutcome>.Success(new OnlinePaymentOutcome(txn.Reference, OnlinePaymentStatus.Succeeded));
     }

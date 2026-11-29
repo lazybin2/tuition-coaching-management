@@ -83,7 +83,7 @@ public class StudentService : IStudentService
             .Select(s => new
             {
                 s.Id, s.Name, s.ClassName, s.School, s.GuardianName, s.GuardianPhone,
-                s.AdmissionDate, s.IsActive, s.ParentToken,
+                s.AdmissionDate, s.IsActive, s.ParentToken, s.GuardianEmail,
                 Enrollments = s.Enrollments
                     .OrderBy(e => e.Batch.Name)
                     .Select(e => new StudentEnrollmentInfo(
@@ -98,7 +98,8 @@ public class StudentService : IStudentService
             row.Id, row.Name, row.ClassName, row.School, row.GuardianName, row.GuardianPhone,
             row.AdmissionDate, row.IsActive,
             IsTeacher ? null : row.ParentToken,
-            row.Enrollments);
+            row.Enrollments,
+            IsTeacher ? null : row.GuardianEmail);
 
         return Result<StudentDetail>.Success(detail);
     }
@@ -112,6 +113,8 @@ public class StudentService : IStudentService
             School = string.IsNullOrWhiteSpace(request.School) ? null : request.School.Trim(),
             GuardianName = request.GuardianName.Trim(),
             GuardianPhone = PhoneHelper.Normalize(request.GuardianPhone),
+            GuardianEmail = string.IsNullOrWhiteSpace(request.GuardianEmail)
+                ? null : request.GuardianEmail.Trim().ToLowerInvariant(),
             AdmissionDate = request.AdmissionDate ?? DateOnly.FromDateTime(DateTime.UtcNow)
         };
 
@@ -132,6 +135,8 @@ public class StudentService : IStudentService
         student.School = string.IsNullOrWhiteSpace(request.School) ? null : request.School.Trim();
         student.GuardianName = request.GuardianName.Trim();
         student.GuardianPhone = PhoneHelper.Normalize(request.GuardianPhone);
+        student.GuardianEmail = string.IsNullOrWhiteSpace(request.GuardianEmail)
+            ? null : request.GuardianEmail.Trim().ToLowerInvariant();
         if (request.AdmissionDate is { } date) student.AdmissionDate = date;
 
         await _db.SaveChangesAsync(ct);

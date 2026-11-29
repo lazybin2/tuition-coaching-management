@@ -12,6 +12,7 @@ public class Student : TenantEntity
     public string? School { get; set; }
     public string GuardianName { get; set; } = string.Empty;
     public string GuardianPhone { get; set; } = string.Empty;
+    public string? GuardianEmail { get; set; }
     public DateOnly AdmissionDate { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
     public bool IsActive { get; set; } = true;
 

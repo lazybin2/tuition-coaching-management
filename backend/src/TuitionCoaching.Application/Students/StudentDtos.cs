@@ -9,7 +9,8 @@ public record StudentRequest(
     string? School,
     string GuardianName,
     string GuardianPhone,
-    DateOnly? AdmissionDate);
+    DateOnly? AdmissionDate,
+    string? GuardianEmail = null);
 
 public record StudentListItem(
     Guid Id,
@@ -40,7 +41,8 @@ public record StudentDetail(
     DateOnly AdmissionDate,
     bool IsActive,
     string? ParentToken,
-    IReadOnlyList<StudentEnrollmentInfo> Enrollments);
+    IReadOnlyList<StudentEnrollmentInfo> Enrollments,
+    string? GuardianEmail = null);
 
 public class StudentListQuery
 {
@@ -60,5 +62,9 @@ public class StudentRequestValidator : AbstractValidator<StudentRequest>
         RuleFor(x => x.School).MaximumLength(200);
         RuleFor(x => x.GuardianName).NotEmpty().MaximumLength(200);
         RuleFor(x => x.GuardianPhone).Must(PhoneHelper.IsValid).WithMessage("Guardian phone number is not valid.");
+        RuleFor(x => x.GuardianEmail)
+            .EmailAddress().MaximumLength(254)
+            .When(x => !string.IsNullOrWhiteSpace(x.GuardianEmail))
+            .WithMessage("Guardian email is not valid.");
     }
 }
