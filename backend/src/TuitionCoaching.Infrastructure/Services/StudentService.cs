@@ -6,6 +6,7 @@ using TuitionCoaching.Application.Students;
 using TuitionCoaching.Domain.Entities;
 using TuitionCoaching.Domain.Enums;
 using TuitionCoaching.Infrastructure.Persistence;
+using System.Security.Cryptography;
 
 namespace TuitionCoaching.Infrastructure.Services;
 
@@ -141,6 +142,18 @@ public class StudentService : IStudentService
 
         await _db.SaveChangesAsync(ct);
         return Result<StudentListItem>.Success(MapToListItem(student));
+    }
+
+    public async Task<Result<ParentTokenDto>> RegenerateParentTokenAsync(Guid id, CancellationToken ct)
+    {
+        var student = await Scoped().FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (student is null) return Failures.NotFound<ParentTokenDto>("Student");
+
+        // 64 hex characters from a cryptographic random generator
+        student.ParentToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+        await _db.SaveChangesAsync(ct);
+
+        return Result<ParentTokenDto>.Success(new ParentTokenDto(student.ParentToken));
     }
 
     // Students are never deleted, only deactivated, so fee and attendance history stays safe

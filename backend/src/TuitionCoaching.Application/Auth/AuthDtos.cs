@@ -2,36 +2,37 @@ using TuitionCoaching.Domain.Enums;
 
 namespace TuitionCoaching.Application.Auth;
 
-public record RegisterRequest(
-    string Name,
-    string Phone,
-    string Password,
-    string OrganizationName,
-    OrganizationType OrganizationType);
+public record RegisterRequest(string Name, string Email, string Password);
 
-public record LoginRequest(string Phone, string Password, Guid? OrganizationId = null);
+public record LoginRequest(string Email, string Password);
 
 public record RefreshTokenRequest(string RefreshToken);
 
 public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
-// For a new user, Phone/OrganizationName/OrganizationType are required.
-// For an existing linked user, only IdToken is needed.
-public record ExternalLoginRequest(
-    string IdToken,
-    string? Name,
-    string? Phone,
-    string? OrganizationName,
-    OrganizationType? OrganizationType);
+// Name is optional: the provider's name is used when it is empty
+public record ExternalLoginRequest(string IdToken, string? Name);
 
+public record LinkExternalRequest(string IdToken);
+
+public record VerifyEmailRequest(Guid UserId, string Token);
+
+public record EmailRequest(string Email);
+
+public record ResetPasswordRequest(Guid UserId, string Token, string NewPassword);
+
+// Role is the role in the CURRENT workspace (Owner, Teacher...) or Student/Guardian for personal accounts.
+// OrganizationId and OrganizationType are null when no workspace is active.
 public record UserInfo(
     Guid Id,
+    string Email,
+    bool EmailVerified,
     string Name,
-    string Phone,
-    string Role,
-    Guid OrganizationId,
-    OrganizationType OrganizationType,
-    bool MustChangePassword);
+    AccountType? AccountType,
+    bool IsPlatformAdmin,
+    string? Role,
+    Guid? OrganizationId,
+    OrganizationType? OrganizationType);
 
 public record AuthResponse(
     string AccessToken,

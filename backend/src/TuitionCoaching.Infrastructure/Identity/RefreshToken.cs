@@ -5,6 +5,10 @@ public class RefreshToken
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid UserId { get; set; }
+
+    // The workspace this session was opened in, so refreshing keeps the same workspace
+    public Guid? OrganizationId { get; set; }
+
     public string TokenHash { get; set; } = string.Empty;
     public DateTime ExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

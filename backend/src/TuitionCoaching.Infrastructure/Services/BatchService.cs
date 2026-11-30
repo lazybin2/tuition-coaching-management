@@ -165,9 +165,9 @@ public class BatchService : IBatchService
 
         if (requested is null) return new TeacherResolution(null, null);
 
-        var valid = await _db.Users.AsNoTracking().AnyAsync(u =>
-            u.Id == requested && u.OrganizationId == orgId && u.IsActive &&
-            (u.Role == UserRole.Teacher || u.Role == UserRole.Owner), ct);
+                var valid = await _db.Memberships.AsNoTracking().AnyAsync(m =>
+            m.UserId == requested && m.OrganizationId == orgId && m.IsActive &&
+            (m.Role == UserRole.Teacher || m.Role == UserRole.Owner), ct);
 
         return valid
             ? new TeacherResolution(requested, null)

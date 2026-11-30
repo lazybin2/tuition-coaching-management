@@ -68,3 +68,4 @@ public class StudentRequestValidator : AbstractValidator<StudentRequest>
             .WithMessage("Guardian email is not valid.");
     }
 }
+public record ParentTokenDto(string ParentToken);

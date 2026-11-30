@@ -24,20 +24,29 @@ public class TokenService
         _credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
     }
 
-    public (string Token, DateTime ExpiresAt) CreateAccessToken(ApplicationUser user, OrganizationType orgType)
+    // role / organizationId / orgType describe the workspace the person is working in.
+    // They are null for personal accounts that have no workspace yet.
+    public (string Token, DateTime ExpiresAt) CreateAccessToken(
+        ApplicationUser user, string? role, Guid? organizationId, OrganizationType? orgType)
     {
         var expires = DateTime.UtcNow.AddMinutes(_settings.AccessTokenMinutes);
 
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new("name", user.Name),
+            new("email", user.Email ?? string.Empty)
+        };
+
+        if (user.AccountType is { } accountType) claims.Add(new Claim("acct", accountType.ToString()));
+        if (user.IsPlatformAdmin) claims.Add(new Claim("admin", "true"));
+        if (role is not null) claims.Add(new Claim(ClaimTypes.Role, role));
+        if (organizationId is { } org) claims.Add(new Claim("org_id", org.ToString()));
+        if (orgType is { } type) claims.Add(new Claim("org_type", type.ToString()));
+
         var descriptor = new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity(new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Role, user.Role.ToString()),
-                new Claim("org_id", user.OrganizationId.ToString()),
-                new Claim("org_type", orgType.ToString()),
-                new Claim("name", user.Name)
-            }),
+            Subject = new ClaimsIdentity(claims),
             Issuer = _settings.Issuer,
             Audience = _settings.Audience,
             Expires = expires,

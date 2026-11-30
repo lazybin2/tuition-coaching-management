@@ -3,16 +3,23 @@ using TuitionCoaching.Domain.Enums;
 
 namespace TuitionCoaching.Infrastructure.Identity;
 
-// Login account for every role (Owner, Teacher, Student, Guardian...).
-// UserName stores the phone number.
-// NOTE: This class intentionally does NOT implement ITenantEntity,
-// because login must find a user before the organization is known.
+// One person = one account. UserName and Email both hold the email address.
+// Which institutions the person belongs to is stored in the Membership table, not here.
 public class ApplicationUser : IdentityUser<Guid>
 {
     public string Name { get; set; } = string.Empty;
-    public Guid OrganizationId { get; set; }
-    public UserRole Role { get; set; }
-    public bool MustChangePassword { get; set; }
+
+    // Null until the person picks a role after registering
+    public AccountType? AccountType { get; set; }
+
+    // Never set by the API: it is changed directly in the database
+    public bool IsPlatformAdmin { get; set; }
+
     public bool IsActive { get; set; } = true;
+
+    public string? PhotoUrl { get; set; }
+    public string? Address { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

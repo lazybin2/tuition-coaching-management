@@ -24,6 +24,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public Guid? CurrentOrganizationId => _currentUser.OrganizationId;
 
     public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<StudentGuardian> StudentGuardians => Set<StudentGuardian>();
     public DbSet<Batch> Batches => Set<Batch>();
@@ -40,6 +41,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
     public DbSet<ExamResult> ExamResults => Set<ExamResult>();
     public DbSet<ExamTopicMark> ExamTopicMarks => Set<ExamTopicMark>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -49,7 +51,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         builder.Entity<ApplicationUser>(b =>
         {
             b.Property(x => x.Name).IsRequired().HasMaxLength(200);
-            b.HasIndex(x => x.OrganizationId);
+            b.Property(x => x.PhotoUrl).HasMaxLength(500);
+            b.Property(x => x.Address).HasMaxLength(500);
         });
 
         // Apply the tenant filter to every entity that implements ITenantEntity

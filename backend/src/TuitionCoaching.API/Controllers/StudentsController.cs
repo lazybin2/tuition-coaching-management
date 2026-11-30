@@ -43,4 +43,9 @@ public class StudentsController : ApiControllerBase
     [Authorize(Policy = Policies.StudentWrite)]
     public async Task<IActionResult> Activate(Guid id, CancellationToken ct)
         => ToResult(await _students.SetActiveAsync(id, true, ct));
+
+    [HttpPost("{id:guid}/parent-token/regenerate")]
+    [Authorize(Policy = Policies.StudentWrite)]
+    public async Task<IActionResult> RegenerateParentToken(Guid id, CancellationToken ct)
+        => ToResult(await _students.RegenerateParentTokenAsync(id, ct));
 }

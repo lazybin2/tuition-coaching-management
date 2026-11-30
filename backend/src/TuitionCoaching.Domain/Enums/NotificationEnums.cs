@@ -8,7 +8,9 @@ public enum NotificationChannel
 public enum NotificationType
 {
     PaymentReceipt = 1,
-    ProgressReport = 2
+    ProgressReport = 2,
+    EmailVerification = 3,
+    PasswordReset = 4
 }
 
 public enum NotificationStatus

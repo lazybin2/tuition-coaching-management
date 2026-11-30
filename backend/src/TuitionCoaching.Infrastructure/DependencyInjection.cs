@@ -23,13 +23,15 @@ public static class DependencyInjection
 
         services.AddIdentityCore<ApplicationUser>(options =>
             {
-                // Relaxed rules because temporary passwords are given to students and guardians
-                options.Password.RequiredLength = 6;
+                // Everyone now chooses their own password
+                options.Password.RequiredLength = 8;
                 options.Password.RequireDigit = false;
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
-                options.User.RequireUniqueEmail = false;
+
+                // Email is the only way to log in
+                options.User.RequireUniqueEmail = true;
 
                 // Brute-force protection
                 options.Lockout.AllowedForNewUsers = true;
@@ -37,7 +39,10 @@ public static class DependencyInjection
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddEntityFrameworkStores<AppDbContext>()
+            // Needed for email verification and password reset tokens
+            .AddTokenProvider<DataProtectorTokenProvider<ApplicationUser>>(TokenOptions.DefaultProvider);
+            
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.Configure<ExternalAuthSettings>(configuration.GetSection(ExternalAuthSettings.SectionName));

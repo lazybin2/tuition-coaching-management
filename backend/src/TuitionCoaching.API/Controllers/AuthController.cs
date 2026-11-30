@@ -2,14 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TuitionCoaching.Application.Auth;
-using TuitionCoaching.Application.Common;
 using TuitionCoaching.Application.Common.Interfaces;
 
 namespace TuitionCoaching.API.Controllers;
 
-[ApiController]
 [Route("api/auth")]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _auth;
     private readonly ICurrentUserService _currentUser;
@@ -60,7 +58,43 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
     {
         if (_currentUser.UserId is not { } userId) return Unauthorized();
-        return ToResult(await _auth.ChangePasswordAsync(userId, request, Ip, ct));
+        return ToResult(await _auth.ChangePasswordAsync(userId, _currentUser.OrganizationId, request, Ip, ct));
+    }
+
+    // ---------- Email verification and password reset ----------
+
+    [HttpPost("verify-email")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> VerifyEmail(VerifyEmailRequest request, CancellationToken ct)
+        => ToResult(await _auth.VerifyEmailAsync(request, ct));
+
+    [HttpPost("resend-verification")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ResendVerification(EmailRequest request, CancellationToken ct)
+        => ToResult(await _auth.ResendVerificationAsync(request.Email, ct));
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ForgotPassword(EmailRequest request, CancellationToken ct)
+        => ToResult(await _auth.ForgotPasswordAsync(request.Email, ct));
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+        => ToResult(await _auth.ResetPasswordAsync(request, ct));
+
+    // Link Google / Microsoft / Apple to the logged-in account
+    [HttpPost("link/{provider}")]
+    [Authorize]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> Link(string provider, LinkExternalRequest request, CancellationToken ct)
+    {
+        if (_currentUser.UserId is not { } userId) return Unauthorized();
+        return ToResult(await _auth.LinkExternalAsync(userId, provider, request.IdToken, ct));
     }
 
     // Quick test endpoint: shows what the server reads from your token
@@ -72,26 +106,4 @@ public class AuthController : ControllerBase
         organizationId = _currentUser.OrganizationId,
         role = _currentUser.Role
     });
-
-    private IActionResult ToResult<T>(Result<T> result)
-    {
-        if (result.Succeeded) return Ok(result.Value);
-
-        var status = result.ErrorCode switch
-        {
-            "validation" => StatusCodes.Status400BadRequest,
-            "registration_required" => StatusCodes.Status400BadRequest,
-            "invalid_credentials" => StatusCodes.Status401Unauthorized,
-            "invalid_token" => StatusCodes.Status401Unauthorized,
-            "forbidden" => StatusCodes.Status403Forbidden,
-            "conflict" => StatusCodes.Status409Conflict,
-            "locked_out" => StatusCodes.Status429TooManyRequests,
-            "multiple_accounts" => StatusCodes.Status409Conflict,
-            _ => StatusCodes.Status400BadRequest
-        };
-
-        var problem = new ProblemDetails { Status = status, Title = result.ErrorMessage };
-        problem.Extensions["code"] = result.ErrorCode;
-        return new ObjectResult(problem) { StatusCode = status };
-    }
 }
