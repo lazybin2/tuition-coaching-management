@@ -488,9 +488,18 @@ node_modules/
 .next/
 .env
 .env.local
+.vs/
 
 # Secrets
 appsettings.Development.json
+
+appsettings.Production.json
+appsettings.*.local.json
+.env
+.env.*
+*.pem
+*.pfx
+*.key
 
 # txt file
 Error of project.txt
