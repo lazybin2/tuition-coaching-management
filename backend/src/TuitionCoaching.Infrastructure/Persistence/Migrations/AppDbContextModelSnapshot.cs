@@ -292,6 +292,51 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.ToTable("class_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ConnectionRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RequestedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("TargetUserId", "Status");
+
+                    b.HasIndex("StudentId", "TargetUserId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("connection_requests", (string)null);
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Enrollment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -841,6 +886,10 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("School")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -1153,6 +1202,23 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Batch");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ConnectionRequest", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TuitionCoaching.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Enrollment", b =>

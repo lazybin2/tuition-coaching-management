@@ -2,7 +2,7 @@ using TuitionCoaching.Domain.Enums;
 
 namespace TuitionCoaching.Application.Portal;
 
-public record ChildSummary(Guid StudentId, string Name, string ClassName);
+public record ChildSummary(Guid StudentId, string Name, string ClassName, string Institution, string? PhotoUrl);
 
 public record BatchAttendance(
     Guid BatchId,

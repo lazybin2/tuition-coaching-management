@@ -12,6 +12,6 @@ public interface IExamService
     Task<Result<MeritList>> EnterResultsAsync(Guid examId, EnterResultsRequest request, CancellationToken ct);
 
     Task<Result<StudentExamProgress>> GetStudentProgressAsync(Guid studentId, CancellationToken ct);
-    Task<Result<StudentExamProgress>> GetMyProgressAsync(CancellationToken ct);
+    Task<Result<StudentExamProgress>> GetMyProgressAsync(Guid studentId, CancellationToken ct);
     Task<Result<StudentExamProgress>> GetChildProgressAsync(Guid studentId, CancellationToken ct);
 }

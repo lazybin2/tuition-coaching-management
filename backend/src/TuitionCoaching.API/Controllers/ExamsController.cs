@@ -44,10 +44,10 @@ public class ExamsController : ApiControllerBase
 
     // ---------- Student and guardian portals (read only) ----------
 
-    [HttpGet("me/student/exams")]
+    [HttpGet("me/student/{id:guid}/exams")]
     [Authorize(Policy = Policies.StudentPortal)]
-    public async Task<IActionResult> MyProgress(CancellationToken ct)
-        => ToResult(await _exams.GetMyProgressAsync(ct));
+    public async Task<IActionResult> MyProgress(Guid id, CancellationToken ct)
+        => ToResult(await _exams.GetMyProgressAsync(id, ct));
 
     [HttpGet("me/children/{id:guid}/exams")]
     [Authorize(Policy = Policies.GuardianPortal)]

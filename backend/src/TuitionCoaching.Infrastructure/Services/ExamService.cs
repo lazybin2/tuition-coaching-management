@@ -310,18 +310,18 @@ public class ExamService : IExamService
         return await BuildProgressAsync(studentId, teacherId, ct);
     }
 
-    public async Task<Result<StudentExamProgress>> GetMyProgressAsync(CancellationToken ct)
+    // Student portal: the student record must be connected to this account (Student.UserId).
+    // There is no workspace in this token, so the tenant filter is bypassed ON PURPOSE.
+    public async Task<Result<StudentExamProgress>> GetMyProgressAsync(Guid studentId, CancellationToken ct)
     {
         if (_currentUser.UserId is not { } userId) return Failures.Forbidden<StudentExamProgress>();
 
-        var studentId = await _db.Students.AsNoTracking()
-            .Where(s => s.UserId == userId && s.IsActive)
-            .Select(s => (Guid?)s.Id)
-            .FirstOrDefaultAsync(ct);
+        var owned = await _db.Students.IgnoreQueryFilters().AsNoTracking()
+            .AnyAsync(s => s.Id == studentId && s.UserId == userId && s.IsActive, ct);
 
-        return studentId is null
-            ? Failures.NotFound<StudentExamProgress>("Student")
-            : await BuildProgressAsync(studentId.Value, null, ct);
+        return owned
+            ? await BuildProgressAsync(studentId, null, ct, ignoreFilters: true)
+            : Failures.NotFound<StudentExamProgress>("Student");
     }
 
     public async Task<Result<StudentExamProgress>> GetChildProgressAsync(Guid studentId, CancellationToken ct)
@@ -329,25 +329,28 @@ public class ExamService : IExamService
         if (_currentUser.UserId is not { } userId) return Failures.Forbidden<StudentExamProgress>();
 
         // Not a linked child: answer "not found", never reveal that the student exists
-        var linked = await _db.StudentGuardians.AsNoTracking()
+        var linked = await _db.StudentGuardians.IgnoreQueryFilters().AsNoTracking()
             .AnyAsync(g => g.GuardianUserId == userId && g.StudentId == studentId && g.Student.IsActive, ct);
 
         return linked
-            ? await BuildProgressAsync(studentId, null, ct)
+            ? await BuildProgressAsync(studentId, null, ct, ignoreFilters: true)
             : Failures.NotFound<StudentExamProgress>("Student");
     }
 
+    private static IQueryable<T> Scope<T>(IQueryable<T> query, bool ignoreFilters) where T : class
+        => ignoreFilters ? query.IgnoreQueryFilters() : query;
+
     private async Task<Result<StudentExamProgress>> BuildProgressAsync(
-        Guid studentId, Guid? teacherId, CancellationToken ct)
+        Guid studentId, Guid? teacherId, CancellationToken ct, bool ignoreFilters = false)
     {
-        var name = await _db.Students.AsNoTracking()
+        var name = await Scope(_db.Students.AsNoTracking(), ignoreFilters)
             .Where(s => s.Id == studentId)
             .Select(s => s.Name)
             .FirstOrDefaultAsync(ct);
 
         if (name is null) return Failures.NotFound<StudentExamProgress>("Student");
 
-        var scoreQuery = _db.ExamResults.AsNoTracking().Where(r => r.StudentId == studentId);
+        var scoreQuery = Scope(_db.ExamResults.AsNoTracking(), ignoreFilters).Where(r => r.StudentId == studentId);
         if (teacherId is { } t1) scoreQuery = scoreQuery.Where(r => r.Exam.Batch.TeacherId == t1);
 
         // Last 12 exams, with the student's rank among everyone who took that exam
@@ -379,7 +382,8 @@ public class ExamService : IExamService
         var average = scores.Count == 0 ? 0m : Math.Round(scores.Average(s => s.Percent), 1);
 
         // Weak topics: topic-wise marks added up over all exams, grouped in the database
-        var topicQuery = _db.ExamTopicMarks.AsNoTracking().Where(m => m.ExamResult.StudentId == studentId);
+        var topicQuery = Scope(_db.ExamTopicMarks.AsNoTracking(), ignoreFilters)
+            .Where(m => m.ExamResult.StudentId == studentId);
         if (teacherId is { } t2) topicQuery = topicQuery.Where(m => m.ExamResult.Exam.Batch.TeacherId == t2);
 
         var topicRows = await topicQuery

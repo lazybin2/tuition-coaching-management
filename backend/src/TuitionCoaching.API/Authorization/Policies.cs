@@ -21,6 +21,8 @@ public static class Policies
     public const string AccountCreate = "AccountCreate";
     public const string StudentPortal = "StudentPortal";
     public const string GuardianPortal = "GuardianPortal";
+    public const string ConnectionManage = "ConnectionManage";
+    public const string PersonalAccount = "PersonalAccount";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -55,6 +57,12 @@ public static class Policies
 
         // Handing out passwords is the Owner's job (PDF requirement)
         options.AddPolicy(AccountCreate, p => p.RequireRole(owner));
+                // Owner, Staff and the batch teacher connect students and guardians
+        options.AddPolicy(ConnectionManage, p => p.RequireRole(owner, staff, teacher));
+
+        // Students and guardians (personal accounts without a workspace)
+        options.AddPolicy(PersonalAccount, p => p.RequireRole(
+            nameof(UserRole.Student), nameof(UserRole.Guardian)));
         options.AddPolicy(StudentPortal, p => p.RequireRole(nameof(UserRole.Student)));
         options.AddPolicy(GuardianPortal, p => p.RequireRole(nameof(UserRole.Guardian)));
     }

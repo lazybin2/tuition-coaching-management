@@ -18,20 +18,39 @@ public class PortalService : IPortalService
         _currentUser = currentUser;
     }
 
+    // Students and guardians have no workspace in their token, so the tenant filter would hide
+    // everything. Every method below therefore bypasses it ON PURPOSE, and limits the rows by
+    // the person's own connection instead (Student.UserId or StudentGuardian).
+
     // ---------- Student ----------
 
-    public async Task<Result<StudentReport>> GetMyReportAsync(CancellationToken ct)
+    public async Task<Result<IReadOnlyList<ChildSummary>>> ListMyRecordsAsync(CancellationToken ct)
+    {
+        if (_currentUser.UserId is not { } userId) return Failures.Forbidden<IReadOnlyList<ChildSummary>>();
+
+        IReadOnlyList<ChildSummary> items = await _db.Students.IgnoreQueryFilters().AsNoTracking()
+            .Where(s => s.UserId == userId && s.IsActive)
+            .OrderBy(s => s.Name)
+            .Select(s => new ChildSummary(
+                s.Id, s.Name, s.ClassName,
+                _db.Organizations.Where(o => o.Id == s.OrganizationId).Select(o => o.Name).FirstOrDefault() ?? string.Empty,
+                s.PhotoUrl))
+            .ToListAsync(ct);
+
+        return Result<IReadOnlyList<ChildSummary>>.Success(items);
+    }
+
+    public async Task<Result<StudentReport>> GetMyReportAsync(Guid studentId, CancellationToken ct)
     {
         if (_currentUser.UserId is not { } userId) return Failures.Forbidden<StudentReport>();
 
-        var studentId = await _db.Students.AsNoTracking()
-            .Where(s => s.UserId == userId && s.IsActive)
-            .Select(s => (Guid?)s.Id)
-            .FirstOrDefaultAsync(ct);
+        // Not my record: answer "not found", never reveal that the student exists
+        var owned = await _db.Students.IgnoreQueryFilters().AsNoTracking()
+            .AnyAsync(s => s.Id == studentId && s.UserId == userId && s.IsActive, ct);
 
-        return studentId is null
-            ? Failures.NotFound<StudentReport>("Student")
-            : await BuildAsync(studentId.Value, false, ct);
+        return owned
+            ? await BuildAsync(studentId, true, ct)
+            : Failures.NotFound<StudentReport>("Student");
     }
 
     // ---------- Guardian ----------
@@ -40,10 +59,13 @@ public class PortalService : IPortalService
     {
         if (_currentUser.UserId is not { } userId) return Failures.Forbidden<IReadOnlyList<ChildSummary>>();
 
-        IReadOnlyList<ChildSummary> items = await _db.StudentGuardians.AsNoTracking()
+        IReadOnlyList<ChildSummary> items = await _db.StudentGuardians.IgnoreQueryFilters().AsNoTracking()
             .Where(g => g.GuardianUserId == userId && g.Student.IsActive)
             .OrderBy(g => g.Student.Name)
-            .Select(g => new ChildSummary(g.StudentId, g.Student.Name, g.Student.ClassName))
+            .Select(g => new ChildSummary(
+                g.StudentId, g.Student.Name, g.Student.ClassName,
+                _db.Organizations.Where(o => o.Id == g.Student.OrganizationId).Select(o => o.Name).FirstOrDefault() ?? string.Empty,
+                g.Student.PhotoUrl))
             .ToListAsync(ct);
 
         return Result<IReadOnlyList<ChildSummary>>.Success(items);
@@ -53,17 +75,13 @@ public class PortalService : IPortalService
     {
         if (_currentUser.UserId is not { } userId) return Failures.Forbidden<StudentReport>();
 
-        // Not a linked child: answer "not found", never reveal that the student exists
-        var linked = await _db.StudentGuardians.AsNoTracking()
+        var linked = await _db.StudentGuardians.IgnoreQueryFilters().AsNoTracking()
             .AnyAsync(g => g.GuardianUserId == userId && g.StudentId == studentId && g.Student.IsActive, ct);
 
         return linked
-            ? await BuildAsync(studentId, false, ct)
+            ? await BuildAsync(studentId, true, ct)
             : Failures.NotFound<StudentReport>("Student");
     }
-
-    public Task<Result<StudentReport>> GetReportForStaffAsync(Guid studentId, CancellationToken ct)
-        => BuildAsync(studentId, false, ct);
 
     // ---------- Public private-link ----------
 
@@ -72,7 +90,6 @@ public class PortalService : IPortalService
         var value = (token ?? string.Empty).Trim().ToLowerInvariant();
         if (value.Length is < 32 or > 100) return Failures.NotFound<StudentReport>("Report");
 
-        // No logged-in user here, so the tenant filter is bypassed on purpose
         var studentId = await _db.Students.IgnoreQueryFilters().AsNoTracking()
             .Where(s => s.ParentToken == value && s.IsActive)
             .Select(s => (Guid?)s.Id)
@@ -82,6 +99,12 @@ public class PortalService : IPortalService
             ? Failures.NotFound<StudentReport>("Report")
             : await BuildAsync(studentId.Value, true, ct);
     }
+
+    // ---------- Owner / Staff ----------
+
+    // Tenant filter stays ON: another institution's student is "not found"
+    public Task<Result<StudentReport>> GetReportForStaffAsync(Guid studentId, CancellationToken ct)
+        => BuildAsync(studentId, false, ct);
 
     // ---------- Report ----------
 

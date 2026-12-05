@@ -15,10 +15,16 @@ public class PortalController : ApiControllerBase
 
     // ---------- Student (read only) ----------
 
+    // Student records connected to my account
     [HttpGet("me/student")]
     [Authorize(Policy = Policies.StudentPortal)]
-    public async Task<IActionResult> MyReport(CancellationToken ct)
-        => ToResult(await _portal.GetMyReportAsync(ct));
+    public async Task<IActionResult> MyRecords(CancellationToken ct)
+        => ToResult(await _portal.ListMyRecordsAsync(ct));
+
+    [HttpGet("me/student/{id:guid}/report")]
+    [Authorize(Policy = Policies.StudentPortal)]
+    public async Task<IActionResult> MyReport(Guid id, CancellationToken ct)
+        => ToResult(await _portal.GetMyReportAsync(id, ct));
 
     // ---------- Guardian (read only) ----------
 

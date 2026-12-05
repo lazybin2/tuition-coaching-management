@@ -10,7 +10,8 @@ public enum NotificationType
     PaymentReceipt = 1,
     ProgressReport = 2,
     EmailVerification = 3,
-    PasswordReset = 4
+    PasswordReset = 4,
+    ConnectionRequest = 5
 }
 
 public enum NotificationStatus

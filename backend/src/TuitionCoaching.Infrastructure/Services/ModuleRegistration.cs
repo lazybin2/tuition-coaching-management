@@ -1,12 +1,15 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TuitionCoaching.Application.Accounts;
 using TuitionCoaching.Application.Alerts;
 using TuitionCoaching.Application.Attendance;
 using TuitionCoaching.Application.Batches;
+using TuitionCoaching.Application.Connections;
 using TuitionCoaching.Application.Enrollments;
 using TuitionCoaching.Application.Exams;
 using TuitionCoaching.Application.Insights;
 using TuitionCoaching.Application.Members;
+using TuitionCoaching.Application.Photos;
 using TuitionCoaching.Application.Portal;
 using TuitionCoaching.Application.Sessions;
 using TuitionCoaching.Application.Students;
@@ -31,6 +34,15 @@ public static class ModuleRegistration
         services.AddScoped<ISyllabusService, SyllabusService>();
         services.AddScoped<IExamService, ExamService>();
         services.AddScoped<IInsightService, InsightService>();
+        services.AddScoped<IConnectionService, ConnectionService>();
+        services.AddScoped<IPhotoService, PhotoService>();
+
+        // Photos: optional "Uploads:PhotoFolder" setting, no extra configuration needed to start
+        services.AddOptions<UploadSettings>()
+            .Configure<IConfiguration>((options, config) =>
+                config.GetSection(UploadSettings.SectionName).Bind(options));
+        services.AddSingleton<IPhotoStorage, LocalPhotoStorage>();
+
         return services;
     }
 }

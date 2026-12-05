@@ -45,11 +45,17 @@ public class OnlinePaymentService : IOnlinePaymentService
         if (!_gateways.TryGetValue(request.Provider, out var gateway) || !gateway.IsConfigured)
             return Failures.Validation<InitiatePaymentResponse>("This payment method is not available right now.");
 
-        var fee = await _db.Fees.AsNoTracking()
+        // Students and guardians have no workspace in their token, so their lookup bypasses the
+        // tenant filter. Ownership is checked right below (own record, or a linked child).
+        var personal = _currentUser.Role is nameof(UserRole.Student) or nameof(UserRole.Guardian);
+        var feeSource = personal ? _db.Fees.IgnoreQueryFilters() : _db.Fees;
+
+        var fee = await feeSource.AsNoTracking()
             .Where(f => f.Id == request.FeeId)
             .Select(f => new
             {
                 f.Id,
+                f.OrganizationId,
                 Net = f.Amount - f.Discount,
                 Paid = f.Payments.Sum(p => p.Amount),
                 f.Month,
@@ -70,7 +76,7 @@ public class OnlinePaymentService : IOnlinePaymentService
         var allowed = role == nameof(UserRole.Owner) || role == nameof(UserRole.Accountant)
             || (role == nameof(UserRole.Student) && fee.StudentUserId == userId)
             || (role == nameof(UserRole.Guardian) &&
-                await _db.StudentGuardians.AnyAsync(g => g.StudentId == fee.StudentId && g.GuardianUserId == userId, ct));
+                await _db.StudentGuardians.IgnoreQueryFilters().AnyAsync(g => g.StudentId == fee.StudentId && g.GuardianUserId == userId, ct));
 
         if (!allowed) return Failures.NotFound<InitiatePaymentResponse>("Fee");
 
@@ -86,7 +92,7 @@ public class OnlinePaymentService : IOnlinePaymentService
 
         // Stops someone from flooding the gateway with unfinished attempts
         var since = DateTime.UtcNow.AddMinutes(-30);
-        var pending = await _db.PaymentTransactions.CountAsync(
+        var pending = await _db.PaymentTransactions.IgnoreQueryFilters().CountAsync(
             t => t.FeeId == fee.Id && t.Status == OnlinePaymentStatus.Pending && t.CreatedAt > since, ct);
         if (pending >= MaxPendingAttempts)
             return Failures.Conflict<InitiatePaymentResponse>("Too many unfinished payment attempts. Please wait a few minutes.");
@@ -100,6 +106,7 @@ public class OnlinePaymentService : IOnlinePaymentService
         var txn = new PaymentTransaction
         {
             FeeId = fee.Id,
+            OrganizationId = fee.OrganizationId,
             Provider = request.Provider,
             Reference = reference,
             Amount = amount,
@@ -236,20 +243,24 @@ public class OnlinePaymentService : IOnlinePaymentService
     {
         if (_currentUser.UserId is not { } userId) return Failures.Forbidden<OnlinePaymentStatusDto>();
 
-        var txn = await _db.PaymentTransactions.AsNoTracking()
+        // Bypasses the tenant filter because students and guardians have no workspace token.
+        // Access is decided below: the person who started it, or staff of the same institution.
+        var txn = await _db.PaymentTransactions.IgnoreQueryFilters().AsNoTracking()
             .Where(t => t.Reference == reference)
-            .Select(t => new { t.Reference, t.Status, t.Amount, t.FeeId, t.PaymentId, t.InitiatedBy })
+            .Select(t => new { t.Reference, t.Status, t.Amount, t.FeeId, t.PaymentId, t.InitiatedBy, t.OrganizationId })
             .FirstOrDefaultAsync(ct);
 
         if (txn is null) return Failures.NotFound<OnlinePaymentStatusDto>("Payment");
 
-        var isStaff = _currentUser.Role is nameof(UserRole.Owner) or nameof(UserRole.Accountant);
+        var isStaff = _currentUser.Role is nameof(UserRole.Owner) or nameof(UserRole.Accountant)
+            && txn.OrganizationId == _currentUser.OrganizationId;
+
         if (!isStaff && txn.InitiatedBy != userId) return Failures.NotFound<OnlinePaymentStatusDto>("Payment");
 
         string? receiptNo = null;
         if (txn.PaymentId is { } paymentId)
         {
-            receiptNo = await _db.Payments.AsNoTracking()
+            receiptNo = await _db.Payments.IgnoreQueryFilters().AsNoTracking()
                 .Where(p => p.Id == paymentId)
                 .Select(p => p.ReceiptNo)
                 .FirstOrDefaultAsync(ct);

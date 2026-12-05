@@ -42,7 +42,8 @@ public record StudentDetail(
     bool IsActive,
     string? ParentToken,
     IReadOnlyList<StudentEnrollmentInfo> Enrollments,
-    string? GuardianEmail = null);
+    string? GuardianEmail = null,
+    string? PhotoUrl = null);
 
 public class StudentListQuery
 {

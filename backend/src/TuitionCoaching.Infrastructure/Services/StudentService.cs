@@ -84,7 +84,7 @@ public class StudentService : IStudentService
             .Select(s => new
             {
                 s.Id, s.Name, s.ClassName, s.School, s.GuardianName, s.GuardianPhone,
-                s.AdmissionDate, s.IsActive, s.ParentToken, s.GuardianEmail,
+                s.AdmissionDate, s.IsActive, s.ParentToken, s.GuardianEmail, s.PhotoUrl,
                 Enrollments = s.Enrollments
                     .OrderBy(e => e.Batch.Name)
                     .Select(e => new StudentEnrollmentInfo(
@@ -100,7 +100,8 @@ public class StudentService : IStudentService
             row.AdmissionDate, row.IsActive,
             IsTeacher ? null : row.ParentToken,
             row.Enrollments,
-            IsTeacher ? null : row.GuardianEmail);
+            IsTeacher ? null : row.GuardianEmail,
+            row.PhotoUrl);
 
         return Result<StudentDetail>.Success(detail);
     }

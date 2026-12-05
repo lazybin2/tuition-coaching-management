@@ -41,6 +41,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
     public DbSet<ExamResult> ExamResults => Set<ExamResult>();
     public DbSet<ExamTopicMark> ExamTopicMarks => Set<ExamTopicMark>();
+    public DbSet<ConnectionRequest> ConnectionRequests => Set<ConnectionRequest>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
