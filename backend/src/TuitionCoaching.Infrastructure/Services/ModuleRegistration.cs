@@ -5,6 +5,7 @@ using TuitionCoaching.Application.Alerts;
 using TuitionCoaching.Application.Attendance;
 using TuitionCoaching.Application.Batches;
 using TuitionCoaching.Application.Connections;
+using TuitionCoaching.Application.Cycles;
 using TuitionCoaching.Application.Enrollments;
 using TuitionCoaching.Application.Exams;
 using TuitionCoaching.Application.Insights;
@@ -36,6 +37,7 @@ public static class ModuleRegistration
         services.AddScoped<IInsightService, InsightService>();
         services.AddScoped<IConnectionService, ConnectionService>();
         services.AddScoped<IPhotoService, PhotoService>();
+        services.AddScoped<ICycleService, CycleService>();
 
         // Photos: optional "Uploads:PhotoFolder" setting, no extra configuration needed to start
         services.AddOptions<UploadSettings>()

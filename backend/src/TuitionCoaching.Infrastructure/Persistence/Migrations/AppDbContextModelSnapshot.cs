@@ -337,6 +337,57 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.ToTable("connection_requests", (string)null);
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.CycleDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CycleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsCounted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("MakeupForDayId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CycleId");
+
+                    b.HasIndex("MakeupForDayId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("PlanId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("cycle_days", (string)null);
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Enrollment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -943,6 +994,57 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.ToTable("student_guardians", (string)null);
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.StudentPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CountStudentAbsent")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CycleFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("DaysPerCycle")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WeekDays")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnrollmentId")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("student_plans", (string)null);
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.SyllabusTopic", b =>
                 {
                     b.Property<Guid>("Id")
@@ -984,6 +1086,56 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.HasIndex("OrganizationId");
 
                     b.ToTable("syllabus_topics", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.TuitionCycle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TargetDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("PlanId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("PlanId", "Status");
+
+                    b.HasIndex("Status", "EndDate");
+
+                    b.ToTable("tuition_cycles", (string)null);
                 });
 
             modelBuilder.Entity("TuitionCoaching.Infrastructure.Identity.ApplicationUser", b =>
@@ -1221,6 +1373,17 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.CycleDay", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.TuitionCycle", "Cycle")
+                        .WithMany()
+                        .HasForeignKey("CycleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cycle");
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Enrollment", b =>
                 {
                     b.HasOne("TuitionCoaching.Domain.Entities.Batch", "Batch")
@@ -1359,6 +1522,17 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.StudentPlan", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.Enrollment", "Enrollment")
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Enrollment");
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.SyllabusTopic", b =>
                 {
                     b.HasOne("TuitionCoaching.Domain.Entities.Batch", "Batch")
@@ -1368,6 +1542,17 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Batch");
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.TuitionCycle", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.StudentPlan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
                 });
 
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Batch", b =>

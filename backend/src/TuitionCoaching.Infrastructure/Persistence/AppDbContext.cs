@@ -42,6 +42,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<ExamResult> ExamResults => Set<ExamResult>();
     public DbSet<ExamTopicMark> ExamTopicMarks => Set<ExamTopicMark>();
     public DbSet<ConnectionRequest> ConnectionRequests => Set<ConnectionRequest>();
+    public DbSet<StudentPlan> StudentPlans => Set<StudentPlan>();
+    public DbSet<TuitionCycle> TuitionCycles => Set<TuitionCycle>();
+    public DbSet<CycleDay> CycleDays => Set<CycleDay>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -23,6 +23,7 @@ public static class Policies
     public const string GuardianPortal = "GuardianPortal";
     public const string ConnectionManage = "ConnectionManage";
     public const string PersonalAccount = "PersonalAccount";
+    public const string TuitionOwner = "TuitionOwner";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -65,5 +66,9 @@ public static class Policies
             nameof(UserRole.Student), nameof(UserRole.Guardian)));
         options.AddPolicy(StudentPortal, p => p.RequireRole(nameof(UserRole.Student)));
         options.AddPolicy(GuardianPortal, p => p.RequireRole(nameof(UserRole.Guardian)));
+                // Tuition cycles exist only in tuition mode and are run by the teacher (the owner)
+        options.AddPolicy(TuitionOwner, p => p
+            .RequireRole(owner)
+            .RequireClaim("org_type", nameof(OrganizationType.Tuition)));
     }
 }
