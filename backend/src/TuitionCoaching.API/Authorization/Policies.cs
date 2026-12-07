@@ -24,6 +24,7 @@ public static class Policies
     public const string ConnectionManage = "ConnectionManage";
     public const string PersonalAccount = "PersonalAccount";
     public const string TuitionOwner = "TuitionOwner";
+    public const string PlatformAdmin = "PlatformAdmin";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -70,5 +71,7 @@ public static class Policies
         options.AddPolicy(TuitionOwner, p => p
             .RequireRole(owner)
             .RequireClaim("org_type", nameof(OrganizationType.Tuition)));
+        // Set directly in the database (IsPlatformAdmin). Nobody can pick it.
+        options.AddPolicy(PlatformAdmin, p => p.RequireClaim("admin", "true"));
     }
 }

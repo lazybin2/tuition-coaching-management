@@ -162,8 +162,8 @@ public class CycleService : ICycleService
             return Failures.Conflict<PlanDetail>("This student already has a plan.");
         }
 
-        // A start date in the past may already need later cycles
-        if (plan.Type == CycleType.Monthly) await EnsureCurrentAsync(plan.Id, ct);
+        // A start date in the past may already need later cycles,Old cycles are not billed (backfill).
+        if (plan.Type == CycleType.Monthly) await EnsureCurrentAsync(plan.Id, ct, backfill: true);
 
         return await BuildDetailAsync(plan.Id, null, ct);
     }
@@ -214,6 +214,7 @@ public class CycleService : ICycleService
                 {
                     cycle.Status = CycleStatus.Completed;
                     cycle.CompletedAt = DateTime.UtcNow;
+                    cycle.SettledAt = DateTime.UtcNow;
 
                     _db.TuitionCycles.Add(new TuitionCycle
                     {
@@ -263,6 +264,9 @@ public class CycleService : ICycleService
         var plan = await _db.StudentPlans.FirstAsync(p => p.Id == day.PlanId, ct);
 
         var wasCompleted = cycle.Status == CycleStatus.Completed;
+        // The fee of this cycle was already created, so its days are locked
+        if (wasCompleted && cycle.SettledAt is not null)
+            return Failures.Validation<PlanDetail>("A fee was already created for this cycle, so its days cannot be removed.");
 
         if (wasCompleted)
         {
@@ -509,20 +513,20 @@ public class CycleService : ICycleService
     // =====================================================================
 
     // Opens its own transaction and lock. Safe to call from many requests at once.
-    private async Task EnsureCurrentAsync(Guid planId, CancellationToken ct)
+    private async Task EnsureCurrentAsync(Guid planId, CancellationToken ct, bool backfill = false)
     {
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
         await LockAsync(planId, ct);
 
         var plan = await _db.StudentPlans.FirstOrDefaultAsync(p => p.Id == planId, ct);
-        if (plan is not null) await RollForwardAsync(plan, BdTime.Today, ct);
+        if (plan is not null) await RollForwardAsync(plan, BdTime.Today, ct, markSettled: backfill);
 
         await tx.CommitAsync(ct);
     }
 
     // Closes every Monthly cycle whose end date has passed and opens the next one.
     // The caller must already hold the plan lock.
-    private async Task RollForwardAsync(StudentPlan plan, DateOnly today, CancellationToken ct)
+    private async Task RollForwardAsync(StudentPlan plan, DateOnly today, CancellationToken ct, bool markSettled = false)
     {
         if (plan.Type != CycleType.Monthly || !plan.IsActive) return;
 
@@ -550,6 +554,7 @@ public class CycleService : ICycleService
 
             cycle.Status = CycleStatus.Completed;
             cycle.CompletedAt = DateTime.UtcNow;
+            if (markSettled) cycle.SettledAt = DateTime.UtcNow;
             _db.TuitionCycles.Add(next);
 
             cycle = next;

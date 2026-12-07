@@ -5,6 +5,8 @@ namespace TuitionCoaching.Domain.Entities;
 public class Fee : TenantEntity
 {
     public Guid EnrollmentId { get; set; }
+    // Set for fees created by a tuition cycle. Null for calendar-month fees.
+    public Guid? CycleId { get; set; }
     public Enrollment Enrollment { get; set; } = null!;
 
     // First day of the month, e.g. 2026-11-01

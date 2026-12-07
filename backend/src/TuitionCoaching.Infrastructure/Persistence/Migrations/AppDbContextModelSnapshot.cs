@@ -337,6 +337,53 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.ToTable("connection_requests", (string)null);
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.CustomReminder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("LastFiredDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeOnly>("TimeOfDay")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WeekDays")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("custom_reminders", (string)null);
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.CycleDay", b =>
                 {
                     b.Property<Guid>("Id")
@@ -647,6 +694,9 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("CycleId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal>("Discount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -668,12 +718,89 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CycleId")
+                        .IsUnique()
+                        .HasFilter("\"CycleId\" IS NOT NULL");
+
                     b.HasIndex("OrganizationId");
 
                     b.HasIndex("EnrollmentId", "Month")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"CycleId\" IS NULL");
 
                     b.ToTable("fees", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.InboxItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DedupeKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Push")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PushAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("PushLockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("PushNextAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Push", "PushNextAt");
+
+                    b.HasIndex("UserId", "DedupeKey")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+
+                    b.ToTable("inbox_items", (string)null);
                 });
 
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Membership", b =>
@@ -944,6 +1071,98 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.ToTable("payment_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.PushDevice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("push_devices", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReminderSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("DayTrackerEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<TimeOnly>("DayTrackerTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateOnly?>("LastDayTrackerDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("LastReportDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("OnlyScheduledDays")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("ReportEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<TimeOnly>("ReportTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "OrganizationId")
+                        .IsUnique();
+
+                    b.ToTable("reminder_settings", (string)null);
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReportColumn", b =>
                 {
                     b.Property<Guid>("Id")
@@ -992,6 +1211,51 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("report_columns", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReportSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EveryDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("NextSendDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("SendEmail")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("SendInApp")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchId")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("Mode", "NextSendDate");
+
+                    b.ToTable("report_schedules", (string)null);
                 });
 
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReportValue", b =>
@@ -1263,6 +1527,9 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
@@ -1524,6 +1791,15 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.CustomReminder", b =>
+                {
+                    b.HasOne("TuitionCoaching.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.CycleDay", b =>
                 {
                     b.HasOne("TuitionCoaching.Domain.Entities.TuitionCycle", "Cycle")
@@ -1640,6 +1916,15 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Navigation("Enrollment");
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.InboxItem", b =>
+                {
+                    b.HasOne("TuitionCoaching.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.Membership", b =>
                 {
                     b.HasOne("TuitionCoaching.Domain.Entities.Organization", null)
@@ -1677,7 +1962,34 @@ namespace TuitionCoaching.Infrastructure.Persistence.Migrations
                     b.Navigation("Fee");
                 });
 
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.PushDevice", b =>
+                {
+                    b.HasOne("TuitionCoaching.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReminderSetting", b =>
+                {
+                    b.HasOne("TuitionCoaching.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReportColumn", b =>
+                {
+                    b.HasOne("TuitionCoaching.Domain.Entities.Batch", null)
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TuitionCoaching.Domain.Entities.ReportSchedule", b =>
                 {
                     b.HasOne("TuitionCoaching.Domain.Entities.Batch", null)
                         .WithMany()

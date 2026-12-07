@@ -11,7 +11,9 @@ public enum NotificationType
     ProgressReport = 2,
     EmailVerification = 3,
     PasswordReset = 4,
-    ConnectionRequest = 5
+    ConnectionRequest = 5,
+    CycleCompleted = 6,
+    ProgressDigest = 7
 }
 
 public enum NotificationStatus

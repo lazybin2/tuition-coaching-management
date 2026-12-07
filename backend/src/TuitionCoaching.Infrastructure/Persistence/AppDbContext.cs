@@ -48,7 +48,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<ReportColumn> ReportColumns => Set<ReportColumn>();
     public DbSet<DailyReport> DailyReports => Set<DailyReport>();
     public DbSet<ReportValue> ReportValues => Set<ReportValue>();
-
+    public DbSet<InboxItem> InboxItems => Set<InboxItem>();
+    public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+    public DbSet<ReminderSetting> ReminderSettings => Set<ReminderSetting>();
+    public DbSet<CustomReminder> CustomReminders => Set<CustomReminder>();
+    public DbSet<ReportSchedule> ReportSchedules => Set<ReportSchedule>();
+    
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

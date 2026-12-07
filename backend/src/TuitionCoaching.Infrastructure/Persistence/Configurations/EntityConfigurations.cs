@@ -129,8 +129,11 @@ public class FeeConfiguration : IEntityTypeConfiguration<Fee>
         b.Property(x => x.Amount).HasPrecision(18, 2);
         b.Property(x => x.Discount).HasPrecision(18, 2);
 
-        // One fee per enrollment per month
-        b.HasIndex(x => new { x.EnrollmentId, x.Month }).IsUnique();
+        // One calendar-month fee per enrollment per month. Cycle fees are separate.
+        b.HasIndex(x => new { x.EnrollmentId, x.Month }).IsUnique().HasFilter("\"CycleId\" IS NULL");
+
+        // One fee per tuition cycle
+        b.HasIndex(x => x.CycleId).IsUnique().HasFilter("\"CycleId\" IS NOT NULL");
 
         b.HasOne(x => x.Enrollment)
             .WithMany(e => e.Fees)

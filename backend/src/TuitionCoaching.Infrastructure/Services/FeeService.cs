@@ -32,6 +32,8 @@ public class FeeService : IFeeService
         // Only active students in active batches who joined on or before the end of that month
         var eligible = _db.Enrollments.Where(e =>
             e.IsActive && e.Student.IsActive && e.Batch.IsActive && e.JoinedDate <= monthEnd);
+        // Students with a tuition plan are billed by their cycles, not by the calendar month
+        eligible = eligible.Where(e => !_db.StudentPlans.Any(p => p.EnrollmentId == e.Id && p.IsActive));
 
         if (request.BatchId is { } batchId)
         {

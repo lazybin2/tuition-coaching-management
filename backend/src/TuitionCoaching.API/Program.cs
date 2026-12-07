@@ -16,6 +16,7 @@ using TuitionCoaching.Infrastructure.Auth;
 using TuitionCoaching.Infrastructure.Services;
 using TuitionCoaching.Infrastructure.Payments;
 using TuitionCoaching.Infrastructure.Notifications;
+using TuitionCoaching.Infrastructure.Engagement;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,7 +35,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddCoreModules();
 builder.Services.AddFinanceModules(builder.Configuration);
 builder.Services.AddNotificationModules(builder.Configuration);
-
+builder.Services.AddEngagementModules(builder.Configuration);
 // JWT authentication
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
     ?? throw new InvalidOperationException("Jwt settings are missing.");

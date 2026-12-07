@@ -45,6 +45,8 @@ public class TuitionCycle : TenantEntity
 
     public CycleStatus Status { get; set; } = CycleStatus.Active;
     public DateTime? CompletedAt { get; set; }
+    // Set when the fee and the messages of this cycle were handled. Null = not billed yet.
+    public DateTime? SettledAt { get; set; }
 }
 
 public class CycleDay : TenantEntity
