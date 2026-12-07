@@ -15,6 +15,7 @@ using TuitionCoaching.Application.Portal;
 using TuitionCoaching.Application.Sessions;
 using TuitionCoaching.Application.Students;
 using TuitionCoaching.Application.Syllabus;
+using TuitionCoaching.Application.Reports;
 
 namespace TuitionCoaching.Infrastructure.Services;
 
@@ -38,7 +39,7 @@ public static class ModuleRegistration
         services.AddScoped<IConnectionService, ConnectionService>();
         services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<ICycleService, CycleService>();
-
+        services.AddScoped<IReportService, ReportService>();
         // Photos: optional "Uploads:PhotoFolder" setting, no extra configuration needed to start
         services.AddOptions<UploadSettings>()
             .Configure<IConfiguration>((options, config) =>
