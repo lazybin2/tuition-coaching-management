@@ -13,7 +13,9 @@ public enum NotificationType
     PasswordReset = 4,
     ConnectionRequest = 5,
     CycleCompleted = 6,
-    ProgressDigest = 7
+    ProgressDigest = 7,
+    ExamScheduled = 8,
+    ExamReminder = 9
 }
 
 public enum NotificationStatus

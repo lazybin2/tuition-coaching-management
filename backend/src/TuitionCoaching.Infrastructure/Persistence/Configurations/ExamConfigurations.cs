@@ -12,6 +12,12 @@ public class ExamConfiguration : IEntityTypeConfiguration<Exam>
         b.Property(x => x.Title).IsRequired().HasMaxLength(200);
         b.Property(x => x.TotalMarks).HasPrecision(8, 2);
         b.HasIndex(x => new { x.BatchId, x.Date });
+        b.Property(x => x.Subject).HasMaxLength(100);
+        b.Property(x => x.Syllabus).HasMaxLength(2000);
+        b.Property(x => x.Location).HasMaxLength(200);
+
+        // The reminder job looks up upcoming exams by date
+        b.HasIndex(x => new { x.Date, x.IsCancelled });
 
         b.HasOne(x => x.Batch)
             .WithMany()

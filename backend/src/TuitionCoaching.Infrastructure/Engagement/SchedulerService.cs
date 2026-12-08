@@ -16,7 +16,7 @@ namespace TuitionCoaching.Infrastructure.Engagement;
 // ON PURPOSE and every row is stamped with its OrganizationId by hand.
 // Several server copies may run together: every task claims its work with an atomic update,
 // a per-plan lock, or a unique key, so nothing happens twice.
-public class SchedulerService : ISchedulerService
+public partial class SchedulerService : ISchedulerService
 {
     private readonly AppDbContext _db;
     private readonly DigestBuilder _digest;
@@ -45,6 +45,7 @@ public class SchedulerService : ISchedulerService
         var rolled = await Safe("roll monthly", () => RollMonthlyAsync(ct));
         var digests = await Safe("send reports", () => SendDueDigestsAsync(ct));
         var reminders = await Safe("reminders", () => SendRemindersAsync(ct));
+        reminders += await Safe("exam reminders", () => SendExamRemindersAsync(ct));
 
         return new SchedulerRunResult(rolled, settled, digests, reminders);
     }
@@ -370,10 +371,7 @@ public class SchedulerService : ISchedulerService
         return sent;
     }
 
-    // =====================================================================
     // 4) Reminders
-    // =====================================================================
-
     private async Task<int> SendRemindersAsync(CancellationToken ct)
     {
         var bdNow = DateTime.UtcNow.AddHours(6);
@@ -574,10 +572,7 @@ public class SchedulerService : ISchedulerService
         return query;
     }
 
-    // =====================================================================
     // Helpers
-    // =====================================================================
-
     private static string Summarize(IEnumerable<(string Name, int Count)> groups)
         => string.Join(", ", groups.Take(3).Select(g => $"{g.Name} ({g.Count} জন)"));
 

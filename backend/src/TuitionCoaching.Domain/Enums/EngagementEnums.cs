@@ -8,7 +8,10 @@ public enum InboxType
     ClassDayReminder = 3,
     ReportReminder = 4,
     CustomReminder = 5,
-    Test = 6
+    Test = 6,
+    ExamScheduled = 7,
+    ExamReminder = 8,
+    ExamCancelled = 9
 }
 
 public enum PushStatus

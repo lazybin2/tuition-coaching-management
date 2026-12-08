@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TuitionCoaching.Application.Engagement;
 using TuitionCoaching.Infrastructure.Services;
+using TuitionCoaching.Application.Exams;
 
 namespace TuitionCoaching.Infrastructure.Engagement;
 
@@ -14,6 +15,8 @@ public static class EngagementRegistration
 
         services.AddScoped<InboxWriter>();
         services.AddScoped<DigestBuilder>();
+        services.AddScoped<ExamNotifier>();
+        services.AddScoped<IExamScheduleService, ExamScheduleService>();
         services.AddScoped<IInboxService, InboxService>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddScoped<IReportDigestService, ReportDigestService>();

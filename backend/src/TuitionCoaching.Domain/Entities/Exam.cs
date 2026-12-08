@@ -10,6 +10,25 @@ public class Exam : TenantEntity
     public string Title { get; set; } = string.Empty;
     public DateOnly Date { get; set; }
     public decimal TotalMarks { get; set; }
+        // ---------- Schedule (Step 18). StartTime null = an old exam without a schedule ----------
+
+    // Bangladesh time
+    public TimeOnly? StartTime { get; set; }
+    public int? DurationMinutes { get; set; }
+    public string? Subject { get; set; }
+
+    // The topics, written by the teacher
+    public string? Syllabus { get; set; }
+    public string? Location { get; set; }
+
+    public bool IsCancelled { get; set; }
+
+    // Increases with every change. Messages use it as a key, so a changed exam notifies again.
+    public int ScheduleVersion { get; set; }
+
+    // Set (atomically) when the reminder was sent. Null = not sent yet.
+    public DateTime? DayReminderSentAt { get; set; }
+    public DateTime? HourReminderSentAt { get; set; }
 
     public ICollection<ExamTopic> Topics { get; set; } = new List<ExamTopic>();
     public ICollection<ExamResult> Results { get; set; } = new List<ExamResult>();
