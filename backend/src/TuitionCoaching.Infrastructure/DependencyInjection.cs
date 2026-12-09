@@ -6,6 +6,7 @@ using TuitionCoaching.Application.Auth;
 using TuitionCoaching.Infrastructure.Auth;
 using TuitionCoaching.Infrastructure.Identity;
 using TuitionCoaching.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace TuitionCoaching.Infrastructure;
 
@@ -42,7 +43,11 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>()
             // Needed for email verification and password reset tokens
             .AddTokenProvider<DataProtectorTokenProvider<ApplicationUser>>(TokenOptions.DefaultProvider);
-            
+        // The keys that protect email-verification and password-reset links are kept in the database,
+        // so every server copy (and every restart) understands the same links
+        services.AddDataProtection()
+            .SetApplicationName("TuitionCoaching")
+            .PersistKeysToDbContext<AppDbContext>();   
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.Configure<ExternalAuthSettings>(configuration.GetSection(ExternalAuthSettings.SectionName));

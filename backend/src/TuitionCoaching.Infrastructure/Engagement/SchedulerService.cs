@@ -44,12 +44,13 @@ public partial class SchedulerService : ISchedulerService
         // Fees first, then roll Monthly cycles forward, then reports, then reminders
         var settled = await Safe("settle cycles", () => SettleCyclesAsync(null, ct));
         var rolled = await Safe("roll monthly", () => RollMonthlyAsync(ct));
+        var holidays = await Safe("apply holidays", () => ApplyHolidaysAsync(ct));
         var digests = await Safe("send reports", () => SendDueDigestsAsync(ct));
         var reminders = await Safe("reminders", () => SendRemindersAsync(ct));
         reminders += await Safe("exam reminders", () => SendExamRemindersAsync(ct));
         var announced = await Safe("announcements", () => FanOutAnnouncementsAsync(ct));
 
-        return new SchedulerRunResult(rolled, settled, digests, reminders, announced);
+        return new SchedulerRunResult(rolled, settled, digests, reminders, announced, holidays);
     }
 
     // One failing task must never stop the others
@@ -565,6 +566,9 @@ public partial class SchedulerService : ISchedulerService
             .Where(p => p.OrganizationId == orgId && p.IsActive
                         && p.Enrollment.IsActive && p.Enrollment.Student.IsActive && p.Enrollment.Batch.IsActive
                         && !_db.CycleDays.IgnoreQueryFilters().Any(d => d.PlanId == p.Id && d.Date == today));
+                // No reminder on a holiday or when the class is cancelled
+        query = query.Where(p => !_db.ClassHolidays.IgnoreQueryFilters().Any(h =>
+            h.OrganizationId == orgId && h.Date == today && (h.BatchId == null || h.BatchId == p.Enrollment.BatchId)));
 
         if (role == UserRole.Teacher) query = query.Where(p => p.Enrollment.Batch.TeacherId == userId);
 

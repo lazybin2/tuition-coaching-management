@@ -8,7 +8,7 @@ public record StudentRequest(
     string ClassName,
     string? School,
     string GuardianName,
-    string GuardianPhone,
+    string? GuardianPhone,
     DateOnly? AdmissionDate,
     string? GuardianEmail = null);
 
@@ -67,6 +67,9 @@ public class StudentRequestValidator : AbstractValidator<StudentRequest>
             .EmailAddress().MaximumLength(254)
             .When(x => !string.IsNullOrWhiteSpace(x.GuardianEmail))
             .WithMessage("Guardian email is not valid.");
+        RuleFor(x => x.GuardianPhone)
+            .Must(p => string.IsNullOrWhiteSpace(p) || PhoneHelper.IsValid(p))
+            .WithMessage("Guardian phone number is not valid.");
     }
 }
 public record ParentTokenDto(string ParentToken);

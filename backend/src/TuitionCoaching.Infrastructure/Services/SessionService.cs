@@ -95,6 +95,10 @@ public class SessionService : ISessionService
         var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(6)); // Bangladesh time (UTC+6)
         if (request.Date > today)
             return Failures.Validation<SessionDto>("Class date cannot be in the future.");
+        
+        if (await _db.ClassHolidays.AnyAsync(
+                h => h.Date == request.Date && (h.BatchId == null || h.BatchId == batchId), ct))
+            return Failures.Validation<SessionDto>("This date is a holiday, or the class of this batch is cancelled.");
 
         var session = new ClassSession
         {

@@ -122,7 +122,7 @@ public class OnlinePaymentService : IOnlinePaymentService
         var init = await gateway.InitiateAsync(new GatewayInitRequest(
             reference, amount, currency, minor,
             string.IsNullOrWhiteSpace(fee.GuardianName) ? fee.StudentName : fee.GuardianName,
-            fee.GuardianPhone,
+            string.IsNullOrWhiteSpace(fee.GuardianPhone) ? "01700000000" : fee.GuardianPhone,
             $"{fee.BatchName} fee {fee.Month:yyyy-MM}"), ct);
 
         if (!init.Success || string.IsNullOrWhiteSpace(init.CheckoutUrl))

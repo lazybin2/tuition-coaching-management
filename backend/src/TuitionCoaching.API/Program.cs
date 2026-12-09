@@ -17,9 +17,19 @@ using TuitionCoaching.Infrastructure.Services;
 using TuitionCoaching.Infrastructure.Payments;
 using TuitionCoaching.Infrastructure.Notifications;
 using TuitionCoaching.Infrastructure.Engagement;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TuitionCoaching.API.Health;
+using TuitionCoaching.API.Hosting;
+using TuitionCoaching.Infrastructure.Operations;
+using TuitionCoaching.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
-
+// Production refuses to start with unsafe settings
+StartupChecks.Validate(builder.Configuration, builder.Environment);
 // Logging
 builder.Host.UseSerilog((context, logger) => logger
     .MinimumLevel.Information()
@@ -36,6 +46,24 @@ builder.Services.AddCoreModules();
 builder.Services.AddFinanceModules(builder.Configuration);
 builder.Services.AddNotificationModules(builder.Configuration);
 builder.Services.AddEngagementModules(builder.Configuration);
+builder.Services.AddOperationsModules(builder.Configuration);
+
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "ready" });
+
+// Behind a reverse proxy (Render, Nginx, a load balancer) the real client address and the https
+// scheme arrive in headers. Rate limiting needs the real address. Turn this on ONLY when the app
+// really runs behind a proxy you control (Hosting:TrustProxy = true).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    if (builder.Configuration.GetValue<bool>("Hosting:TrustProxy"))
+    {
+        options.KnownNetworks.Clear();
+        options.KnownProxies.Clear();
+    }
+});
 // JWT authentication
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
     ?? throw new InvalidOperationException("Jwt settings are missing.");
@@ -130,7 +158,51 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// Optional: create or update the database at startup (used by Docker)
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
+
+// Behind a proxy: real client address and https scheme
+app.UseForwardedHeaders();
+
+// Any unexpected error becomes a clean 500 without a stack trace (the details go to the log)
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    var feature = context.Features.Get<IExceptionHandlerFeature>();
+
+    if (feature is not null)
+        app.Logger.LogError(feature.Error, "Unhandled error for {Method} {Path}",
+            context.Request.Method, context.Request.Path.Value);
+
+    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    context.Response.ContentType = "application/problem+json";
+
+    await context.Response.WriteAsJsonAsync(new ProblemDetails
+    {
+        Status = StatusCodes.Status500InternalServerError,
+        Title = "Something went wrong. Please try again later.",
+        Extensions = { ["traceId"] = context.TraceIdentifier }
+    });
+}));
+
+if (!app.Environment.IsDevelopment()) app.UseHsts();
+
+// Safe browser defaults for every response
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
+
+// Swagger: always in Development, and in other environments only when Swagger:Enabled = true
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -144,6 +216,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+
+// /health/live: the app is running. /health/ready: the database also answers (503 otherwise).
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
 app.Run();

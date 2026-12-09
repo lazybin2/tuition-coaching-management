@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+      POSTGRES_DB: tuition_coaching
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tuition_coaching"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5216:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${APP_ENV:-Production}
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=tuition_coaching;Username=postgres;Password=${DB_PASSWORD}
+      Jwt__Issuer: TuitionCoaching
+      Jwt__Audience: TuitionCoachingClients
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in the .env file}
+      Cors__Origins__0: ${FRONTEND_URL:-http://localhost:3000}
+      Payments__PublicBaseUrl: ${PUBLIC_API_URL:-http://localhost:5216}
+      Payments__FrontendBaseUrl: ${FRONTEND_URL:-http://localhost:3000}
+      Email__Host: ${EMAIL_HOST:-}
+      Email__Port: ${EMAIL_PORT:-587}
+      Email__Username: ${EMAIL_USER:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__FromAddress: ${EMAIL_USER:-}
+      SslCommerz__StoreId: ${SSL_STORE_ID:-}
+      SslCommerz__StorePassword: ${SSL_STORE_PASSWORD:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Uploads__PhotoFolder: /data/photos
+      Database__MigrateOnStartup: "true"
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+      Hosting__TrustProxy: ${TRUST_PROXY:-false}
+    volumes:
+      - photos:/data/photos
+
+volumes:
+  pgdata:
+  photos:

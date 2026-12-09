@@ -13,7 +13,8 @@ public enum InboxType
     ExamReminder = 8,
     ExamCancelled = 9,
     Announcement = 10,
-    PlatformNotice = 11
+    PlatformNotice = 11,
+    ClassNotice = 12
 }
 
 public enum PushStatus

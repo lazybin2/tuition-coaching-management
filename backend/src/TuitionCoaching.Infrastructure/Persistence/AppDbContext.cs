@@ -9,10 +9,11 @@ using TuitionCoaching.Domain.Common;
 using TuitionCoaching.Domain.Entities;
 using TuitionCoaching.Domain.Enums;
 using TuitionCoaching.Infrastructure.Identity;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace TuitionCoaching.Infrastructure.Persistence;
 
-public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext
 {
     // Entities written to the audit log. AuditAdded = false skips "created" rows (bulk-made records).
     // Skip = properties that must never appear in the log (secrets).
@@ -30,7 +31,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         [typeof(Membership)] = (true, Array.Empty<string>()),
         [typeof(Organization)] = (true, Array.Empty<string>()),
         [typeof(StudentPlan)] = (true, Array.Empty<string>()),
-        [typeof(Exam)] = (true, Array.Empty<string>())
+        [typeof(Exam)] = (true, Array.Empty<string>()),
+        [typeof(Exam)] = (true, Array.Empty<string>()),
+        [typeof(ClassHoliday)] = (true, Array.Empty<string>())
     };
 
     private static readonly HashSet<string> AlwaysSkip = new() { "Id", "CreatedAt", "UpdatedAt", "OrganizationId" };
@@ -87,6 +90,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<SalaryPayment> SalaryPayments => Set<SalaryPayment>();
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ClassHoliday> ClassHolidays => Set<ClassHoliday>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
