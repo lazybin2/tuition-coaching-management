@@ -12,6 +12,7 @@ public class OrganizationConfiguration : IEntityTypeConfiguration<Organization>
         b.Property(x => x.Name).IsRequired().HasMaxLength(200);
         b.Property(x => x.Phone).IsRequired().HasMaxLength(20);
         b.Property(x => x.Address).HasMaxLength(500);
+        b.Property(x => x.SiblingDiscountPercent).HasPrecision(5, 2);
     }
 }
 

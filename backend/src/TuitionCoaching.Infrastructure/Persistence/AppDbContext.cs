@@ -1,16 +1,43 @@
+using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TuitionCoaching.Application.Common.Interfaces;
 using TuitionCoaching.Domain.Common;
 using TuitionCoaching.Domain.Entities;
+using TuitionCoaching.Domain.Enums;
 using TuitionCoaching.Infrastructure.Identity;
 
 namespace TuitionCoaching.Infrastructure.Persistence;
 
 public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
+    // Entities written to the audit log. AuditAdded = false skips "created" rows (bulk-made records).
+    // Skip = properties that must never appear in the log (secrets).
+    private static readonly Dictionary<Type, (bool AuditAdded, string[] Skip)> Audited = new()
+    {
+        [typeof(Student)] = (true, new[] { "ParentToken" }),
+        [typeof(Batch)] = (true, Array.Empty<string>()),
+        [typeof(Enrollment)] = (true, Array.Empty<string>()),
+        [typeof(Fee)] = (false, Array.Empty<string>()),
+        [typeof(Payment)] = (true, Array.Empty<string>()),
+        [typeof(Expense)] = (true, Array.Empty<string>()),
+        [typeof(TeacherPay)] = (true, Array.Empty<string>()),
+        [typeof(SalaryRecord)] = (true, Array.Empty<string>()),
+        [typeof(SalaryPayment)] = (true, Array.Empty<string>()),
+        [typeof(Membership)] = (true, Array.Empty<string>()),
+        [typeof(Organization)] = (true, Array.Empty<string>()),
+        [typeof(StudentPlan)] = (true, Array.Empty<string>()),
+        [typeof(Exam)] = (true, Array.Empty<string>())
+    };
+
+    private static readonly HashSet<string> AlwaysSkip = new() { "Id", "CreatedAt", "UpdatedAt", "OrganizationId" };
+
+    public static IReadOnlyList<string> AuditedTypeNames { get; } =
+        Audited.Keys.Select(t => t.Name).OrderBy(n => n).ToList();
+
     private readonly ICurrentUserService _currentUser;
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUserService currentUser)
@@ -55,6 +82,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<ReportSchedule> ReportSchedules => Set<ReportSchedule>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<TeacherPay> TeacherPays => Set<TeacherPay>();
+    public DbSet<SalaryRecord> SalaryRecords => Set<SalaryRecord>();
+    public DbSet<SalaryPayment> SalaryPayments => Set<SalaryPayment>();
+    public DbSet<Expense> Expenses => Set<Expense>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -112,6 +145,97 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
             }
         }
 
+        // Audit rows are saved in the same transaction as the change itself
+        WriteAudit();
+
         return base.SaveChangesAsync(cancellationToken);
+    }
+
+    // =====================================================================
+    // Audit log
+    // =====================================================================
+
+    private void WriteAudit()
+    {
+        var userId = _currentUser.UserId;
+        var role = _currentUser.Role;
+        var rows = new List<AuditLog>();
+
+        foreach (var entry in ChangeTracker.Entries().ToList())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+            if (!Audited.TryGetValue(entry.Entity.GetType(), out var rule)) continue;
+            if (entry.State == EntityState.Added && !rule.AuditAdded) continue;
+
+            var orgId = entry.Entity switch
+            {
+                ITenantEntity t => t.OrganizationId,
+                Membership m => m.OrganizationId,
+                Organization o => o.Id,
+                _ => Guid.Empty
+            };
+
+            if (orgId == Guid.Empty || entry.Entity is not BaseEntity baseEntity) continue;
+
+            var changes = new Dictionary<string, object?>();
+
+            foreach (var p in entry.Properties)
+            {
+                var name = p.Metadata.Name;
+                if (AlwaysSkip.Contains(name) || rule.Skip.Contains(name)) continue;
+
+                if (entry.State == EntityState.Modified)
+                {
+                    if (!p.IsModified || Equals(p.OriginalValue, p.CurrentValue)) continue;
+                    changes[name] = new { before = Render(p.OriginalValue), after = Render(p.CurrentValue) };
+                }
+                else
+                {
+                    var value = entry.State == EntityState.Added ? p.CurrentValue : p.OriginalValue;
+                    if (value is null) continue;
+                    changes[name] = Render(value);
+                }
+            }
+
+            // Nothing meaningful changed (for example only a secret or UpdatedAt)
+            if (changes.Count == 0) continue;
+
+            var json = JsonSerializer.Serialize(changes);
+            if (json.Length > 8000) json = "{\"note\":\"too large to store\"}";
+
+            rows.Add(new AuditLog
+            {
+                OrganizationId = orgId,
+                UserId = userId,
+                Role = role,
+                Action = entry.State switch
+                {
+                    EntityState.Added => AuditAction.Created,
+                    EntityState.Modified => AuditAction.Updated,
+                    _ => AuditAction.Deleted
+                },
+                EntityType = entry.Entity.GetType().Name,
+                EntityId = baseEntity.Id,
+                Changes = json
+            });
+        }
+
+        if (rows.Count > 0) AuditLogs.AddRange(rows);
+    }
+
+    private static string? Render(object? value)
+    {
+        if (value is null) return null;
+
+        var text = value switch
+        {
+            DateTime d => d.ToString("O", CultureInfo.InvariantCulture),
+            DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            TimeOnly t => t.ToString("HH:mm", CultureInfo.InvariantCulture),
+            decimal m => m.ToString("0.##", CultureInfo.InvariantCulture),
+            _ => value.ToString()
+        } ?? string.Empty;
+
+        return text.Length > 200 ? text[..200] + "..." : text;
     }
 }

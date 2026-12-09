@@ -25,6 +25,7 @@ public static class Policies
     public const string PersonalAccount = "PersonalAccount";
     public const string TuitionOwner = "TuitionOwner";
     public const string PlatformAdmin = "PlatformAdmin";
+    public const string OwnerOnly = "OwnerOnly";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -47,7 +48,7 @@ public static class Policies
         options.AddPolicy(EnrollmentWrite, p => p.RequireRole(owner, staff));
         options.AddPolicy(EnrollmentRead, p => p.RequireRole(owner, staff, teacher));
 
-                // Only the owner and the batch teacher manage classes and attendance
+        // Only the owner and the batch teacher manage classes and attendance
         options.AddPolicy(SessionWrite, p => p.RequireRole(owner, teacher));
         options.AddPolicy(AlertRead, p => p.RequireRole(owner, teacher));
 
@@ -59,7 +60,7 @@ public static class Policies
 
         // Handing out passwords is the Owner's job (PDF requirement)
         options.AddPolicy(AccountCreate, p => p.RequireRole(owner));
-                // Owner, Staff and the batch teacher connect students and guardians
+        // Owner, Staff and the batch teacher connect students and guardians
         options.AddPolicy(ConnectionManage, p => p.RequireRole(owner, staff, teacher));
 
         // Students and guardians (personal accounts without a workspace)
@@ -67,11 +68,13 @@ public static class Policies
             nameof(UserRole.Student), nameof(UserRole.Guardian)));
         options.AddPolicy(StudentPortal, p => p.RequireRole(nameof(UserRole.Student)));
         options.AddPolicy(GuardianPortal, p => p.RequireRole(nameof(UserRole.Guardian)));
-                // Tuition cycles exist only in tuition mode and are run by the teacher (the owner)
+        // Tuition cycles exist only in tuition mode and are run by the teacher (the owner)
         options.AddPolicy(TuitionOwner, p => p
             .RequireRole(owner)
             .RequireClaim("org_type", nameof(OrganizationType.Tuition)));
         // Set directly in the database (IsPlatformAdmin). Nobody can pick it.
         options.AddPolicy(PlatformAdmin, p => p.RequireClaim("admin", "true"));
+        // Owner of any workspace (audit log)
+        options.AddPolicy(OwnerOnly, p => p.RequireRole(owner));
     }
 }

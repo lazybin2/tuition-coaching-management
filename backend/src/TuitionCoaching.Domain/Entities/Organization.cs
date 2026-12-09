@@ -10,4 +10,6 @@ public class Organization : BaseEntity
     public string Phone { get; set; } = string.Empty;
     public string? Address { get; set; }
     public bool IsActive { get; set; } = true;
+    // Percentage off the fee of the 2nd child onward of one guardian (0 = off)
+    public decimal SiblingDiscountPercent { get; set; }
 }

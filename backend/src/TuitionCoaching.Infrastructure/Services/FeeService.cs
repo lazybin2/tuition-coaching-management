@@ -48,8 +48,14 @@ public class FeeService : IFeeService
         // One query finds every enrollment that does not have a fee for this month yet
         var missing = await eligible
             .Where(e => !e.Fees.Any(f => f.Month == month))
-            .Select(e => new { e.Id, e.Batch.MonthlyFee, e.Discount })
+            .Select(e => new { e.Id, e.StudentId, e.Batch.MonthlyFee, e.Discount })
             .ToListAsync(ct);
+
+        // Sibling discount (a coaching setting): the 2nd child onward of one guardian gets a percentage off
+        var siblings = missing.Count == 0
+            ? new Dictionary<Guid, decimal>()
+            : await new SiblingDiscountCalculator(_db).PercentsAsync(
+                _db.CurrentOrganizationId ?? Guid.Empty, missing.Select(m => m.StudentId).ToList(), ct);
 
         if (missing.Count > 0)
         {
@@ -58,7 +64,9 @@ public class FeeService : IFeeService
                 EnrollmentId = m.Id,
                 Month = month,
                 Amount = m.MonthlyFee,
-                Discount = Math.Min(m.Discount, m.MonthlyFee),
+                Discount = Math.Min(
+                    m.Discount + SiblingDiscountCalculator.Part(siblings, m.StudentId, m.MonthlyFee),
+                    m.MonthlyFee),
                 DueDate = dueDate
             }));
 

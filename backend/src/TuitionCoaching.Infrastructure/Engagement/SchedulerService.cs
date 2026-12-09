@@ -9,6 +9,7 @@ using TuitionCoaching.Domain.Enums;
 using TuitionCoaching.Infrastructure.Notifications;
 using TuitionCoaching.Infrastructure.Payments;
 using TuitionCoaching.Infrastructure.Persistence;
+using TuitionCoaching.Infrastructure.Services;
 
 namespace TuitionCoaching.Infrastructure.Engagement;
 
@@ -241,7 +242,12 @@ public partial class SchedulerService : ISchedulerService
         }
 
         var endDate = cycle.EndDate ?? today;
-        var discount = Math.Min(plan.Discount, plan.CycleFee);
+               var siblings = await new SiblingDiscountCalculator(_db).PercentsAsync(
+            plan.OrganizationId, new[] { plan.StudentId }, ct);
+
+        var discount = Math.Min(
+            plan.Discount + SiblingDiscountCalculator.Part(siblings, plan.StudentId, plan.CycleFee),
+            plan.CycleFee);
         var net = plan.CycleFee - discount;
 
         _db.Fees.Add(new Fee
