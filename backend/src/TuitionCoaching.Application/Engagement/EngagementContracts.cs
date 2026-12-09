@@ -66,7 +66,8 @@ public record SendDigestRequest(List<Guid>? StudentIds, int Days = 7);
 
 public record DigestResult(int Sent, int SkippedNoData, int SkippedAlreadySent, int SkippedNoRecipient);
 
-public record SchedulerRunResult(int PlansRolled, int CyclesSettled, int DigestsSent, int RemindersSent);
+public record SchedulerRunResult(
+    int PlansRolled, int CyclesSettled, int DigestsSent, int RemindersSent, int AnnouncementUsers = 0);
 
 // ---------- Push ----------
 

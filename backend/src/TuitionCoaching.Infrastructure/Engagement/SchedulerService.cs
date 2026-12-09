@@ -46,8 +46,9 @@ public partial class SchedulerService : ISchedulerService
         var digests = await Safe("send reports", () => SendDueDigestsAsync(ct));
         var reminders = await Safe("reminders", () => SendRemindersAsync(ct));
         reminders += await Safe("exam reminders", () => SendExamRemindersAsync(ct));
+        var announced = await Safe("announcements", () => FanOutAnnouncementsAsync(ct));
 
-        return new SchedulerRunResult(rolled, settled, digests, reminders);
+        return new SchedulerRunResult(rolled, settled, digests, reminders, announced);
     }
 
     // One failing task must never stop the others

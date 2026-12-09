@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TuitionCoaching.Application.Engagement;
 using TuitionCoaching.Infrastructure.Services;
 using TuitionCoaching.Application.Exams;
+using TuitionCoaching.Application.Announcements;
 
 namespace TuitionCoaching.Infrastructure.Engagement;
 
@@ -16,6 +17,10 @@ public static class EngagementRegistration
         services.AddScoped<InboxWriter>();
         services.AddScoped<DigestBuilder>();
         services.AddScoped<ExamNotifier>();
+        services.AddScoped<AnnouncementDelivery>();
+        services.AddScoped<IAnnouncementService, AnnouncementService>();
+        services.AddScoped<IPlatformAnnouncementService, PlatformAnnouncementService>();
+        services.AddScoped<INotificationPreferenceService, NotificationPreferenceService>();
         services.AddScoped<IExamScheduleService, ExamScheduleService>();
         services.AddScoped<IInboxService, InboxService>();
         services.AddScoped<IReminderService, ReminderService>();

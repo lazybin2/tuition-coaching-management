@@ -15,7 +15,8 @@ public enum NotificationType
     CycleCompleted = 6,
     ProgressDigest = 7,
     ExamScheduled = 8,
-    ExamReminder = 9
+    ExamReminder = 9,
+    Announcement = 10
 }
 
 public enum NotificationStatus

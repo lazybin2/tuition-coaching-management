@@ -11,7 +11,9 @@ public enum InboxType
     Test = 6,
     ExamScheduled = 7,
     ExamReminder = 8,
-    ExamCancelled = 9
+    ExamCancelled = 9,
+    Announcement = 10,
+    PlatformNotice = 11
 }
 
 public enum PushStatus

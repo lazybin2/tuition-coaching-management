@@ -53,7 +53,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<ReminderSetting> ReminderSettings => Set<ReminderSetting>();
     public DbSet<CustomReminder> CustomReminders => Set<CustomReminder>();
     public DbSet<ReportSchedule> ReportSchedules => Set<ReportSchedule>();
-    
+    public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
